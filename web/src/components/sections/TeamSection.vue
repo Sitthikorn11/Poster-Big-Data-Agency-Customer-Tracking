@@ -49,9 +49,15 @@ const team = [
   transition: background-color var(--ease-dur) var(--ease-out),
               box-shadow var(--ease-dur) var(--ease-out);
 }
-.team-card:hover .team-avatar {
-  background: rgba(124,108,255,0.26);
-  box-shadow: 0 0 28px -6px var(--glow-violet);
+@media (hover: hover) {
+  .team-card:hover .team-avatar {
+    background: rgba(124,108,255,0.26);
+    box-shadow: 0 0 28px -6px var(--glow-violet);
+  }
+}
+@media (max-width: 640px) {
+  .team-card { padding: 24px 18px; }
+  .team-avatar { width: 54px; height: 54px; margin-bottom: 14px; }
 }
 
 .team-card__role {

@@ -81,6 +81,13 @@ const steps = [
 .timeline-body { padding-bottom: 32px; }
 .timeline-body--last { padding-bottom: 0; }
 
+@media (max-width: 640px) {
+  .section-title { margin-bottom: 32px; }
+  .timeline-item { gap: 14px; }
+  .timeline-num { width: 34px; height: 34px; font-size: 14px; }
+  .timeline-body { padding-bottom: 24px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .timeline-num, .timeline-line__fill { transition: none; }
 }

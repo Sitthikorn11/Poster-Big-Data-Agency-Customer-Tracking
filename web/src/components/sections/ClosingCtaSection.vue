@@ -44,13 +44,20 @@ import TheIcon from '../TheIcon.vue'
               box-shadow var(--ease-dur) var(--ease-out),
               background-color var(--ease-dur) var(--ease-out);
 }
-.btn-cta:hover {
-  background: #fff; color: var(--blue-800);
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 22px 50px -16px rgba(0,0,0,0.7), 0 0 0 6px rgba(255,255,255,0.18);
-}
 .btn-cta .icon { transition: transform var(--ease-dur) var(--ease-out); }
-.btn-cta:hover .icon { transform: translateX(3px); }
+@media (hover: hover) {
+  .btn-cta:hover {
+    background: #fff; color: var(--blue-800);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 22px 50px -16px rgba(0,0,0,0.7), 0 0 0 6px rgba(255,255,255,0.18);
+  }
+  .btn-cta:hover .icon { transform: translateX(3px); }
+}
+@media (max-width: 640px) {
+  .cta-section { padding: 60px 0; }
+  .cta-desc { font-size: 15.5px; margin-bottom: 26px; }
+  .btn-cta { width: 100%; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .cta-aurora { animation: none; }

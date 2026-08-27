@@ -3,7 +3,7 @@
     <div class="wrap footer-grid">
       <div class="footer-col footer-col--brand">
         <div class="footer-brand">
-          <span class="footer-mark"><TheIcon name="dashboard" :size="18" /></span>
+          <span class="footer-mark"><TheIcon name="logo" :size="18" /></span>
           <span class="footer-brand__text">ระบบติดตามการชำระเงินของลูกค้าและการชำระเงินบริการต่างๆ ของบริษัท</span>
         </div>
         <p class="footer-tagline">โปรเจกต์ปริญญานิพนธ์ สาขาวิศวกรรมคอมพิวเตอร์ คณะเทคโนโลยีสารสนเทศและการสื่อสาร มหาวิทยาลัยพะเยา</p>
@@ -20,18 +20,12 @@
 
       <div class="footer-col">
         <div class="footer-col__title">อาจารย์ที่ปรึกษา</div>
-        <div class="footer-info-row">
-          <TheIcon name="cap" :size="16" />
-          <span>ผศ.ดร. พรเทพ โรจนวสุ<br />มหาวิทยาลัยพะเยา</span>
-        </div>
+        <div class="footer-info-row">ผศ.ดร. พรเทพ โรจนวสุ<br />มหาวิทยาลัยพะเยา</div>
       </div>
 
       <div class="footer-col">
         <div class="footer-col__title">หน่วยงานสนับสนุน</div>
-        <div class="footer-info-row">
-          <TheIcon name="building" :size="16" />
-          <span>บริษัท บิ๊กดาต้า เอเจนซี่ จำกัด<br />ผู้สนับสนุนพื้นที่และโจทย์ของโครงงาน</span>
-        </div>
+        <div class="footer-info-row">บริษัท บิ๊กดาต้า เอเจนซี่ จำกัด<br />ผู้สนับสนุนพื้นที่และโจทย์ของโครงงาน</div>
       </div>
     </div>
 
@@ -49,7 +43,8 @@ import TheIcon from './TheIcon.vue'
 .site-footer {
   position: relative;
   background: var(--navy-950); color: var(--text-onDark-soft);
-  padding: 56px 0 28px;
+  /* the last thing on the page, so it owns the clearance for the home indicator */
+  padding: 56px 0 calc(28px + env(safe-area-inset-bottom));
 }
 /* glowing gradient seam carrying the page theme through to the very bottom */
 .site-footer::before {
@@ -79,9 +74,18 @@ import TheIcon from './TheIcon.vue'
   display: block; font-size: 13.5px; color: var(--text-onDark-mute); margin-bottom: 10px;
   transition: color var(--ease-dur) var(--ease-out), transform var(--ease-dur) var(--ease-out);
 }
-.footer-col a:hover { color: var(--blue-400); transform: translateX(4px); }
-.footer-info-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--text-onDark-mute); line-height: 1.75; }
-.footer-info-row .icon { color: var(--blue-400); margin-top: 2px; }
+@media (hover: hover) {
+  .footer-col a:hover { color: var(--blue-400); transform: translateX(4px); }
+}
+.footer-info-row { font-size: 13.5px; color: var(--text-onDark-mute); line-height: 1.75; }
+
+@media (max-width: 640px) {
+  /* extra room at the bottom so the floating CTA never sits on the credit line */
+  .site-footer { padding: 40px 0 calc(80px + env(safe-area-inset-bottom)); }
+  .footer-grid { gap: 28px; padding-bottom: 28px; }
+  .footer-tagline { max-width: none; }
+  .footer-bottom { font-size: 12px; line-height: 1.7; }
+}
 
 .footer-bottom {
   border-top: 1px solid rgba(255,255,255,0.1); padding-top: 18px;

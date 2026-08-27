@@ -12,12 +12,10 @@
 
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow eyebrow--dark hero-eyebrow"><span class="dot"></span>โปรเจกต์ปริญญานิพนธ์ · วิศวกรรมคอมพิวเตอร์</div>
         <h1 class="hero-title">
           <span class="hero-title__line hero-title__line--strong">ระบบติดตามการชำระเงินของลูกค้า</span><br />
           <span class="hero-title__line hero-title__line--accent grad-text">และการชำระเงินบริการต่างๆ ของบริษัท</span>
         </h1>
-        <p class="hero-subname">Customer Payment Tracking &amp; Corporate Service Payment Management System</p>
         <p class="hero-desc">
           เว็บแอปพลิเคชันสำหรับบริหารจัดการและติดตามการชำระเงินแบบครบวงจร รวมทั้ง "รายรับ" ที่ต้องเรียกเก็บจากลูกค้า
           และ "รายจ่าย" ค่าบริการภายนอก (คลาวด์ เซิร์ฟเวอร์ โดเมน ฯลฯ) ที่บริษัทต้องชำระ ไว้ในระบบเดียว
@@ -29,7 +27,7 @@
         </div>
         <div class="hero-actions">
           <a href="#architecture" class="btn btn-primary btn-glow">ดูรายละเอียดโครงงาน<TheIcon name="arrow-right" :size="16" /></a>
-          <a href="#usage" class="btn btn-ghost">วิธีการใช้งานระบบ<TheIcon name="arrow-right" :size="16" /></a>
+          <a href="#usage" class="btn btn-ghost">วิธีการใช้งานระบบ</a>
         </div>
       </div>
 
@@ -215,15 +213,17 @@ onMounted(() => {
   /* fewer specks on phones — the drift is decorative, not structural */
   .hero-particle:nth-child(n + 8) { display: none; }
   .hero-blob--indigo { display: none; }
+  /* a 90px blur over a near-full-screen element is the most expensive paint on
+     the page; half the radius reads the same at this size and scrolls clean */
+  .hero-blob { filter: blur(48px); }
+  .hero-grid-lines { animation: none; }
 }
 
 .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: 1fr; }
-  .mock-float { display: none; }
+  .hero { padding: 52px 0 68px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 34px; }
 }
-
-.hero-eyebrow { letter-spacing: 0.06em; }
 
 .hero-title { font-size: clamp(30px, 4.4vw, 52px); font-weight: 800; line-height: 1.22; letter-spacing: -0.015em; margin-bottom: 20px; }
 .hero-title__line { display: inline-block; }
@@ -232,10 +232,6 @@ onMounted(() => {
    deliberate weight break, not two competing shouts */
 .hero-title__line--accent { font-weight: 500; letter-spacing: -0.005em; }
 
-.hero-subname {
-  font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.12em;
-  color: #B4AEDD; margin-bottom: 22px; text-transform: uppercase;
-}
 .hero-desc { font-size: 16.5px; color: #D7E1F2; max-width: 560px; line-height: 1.8; margin-bottom: 30px; }
 
 .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px; }
@@ -248,11 +244,22 @@ onMounted(() => {
               background-color var(--ease-dur) var(--ease-out),
               transform var(--ease-dur) var(--ease-out);
 }
-.hero-tag:hover {
-  border-color: rgba(167,155,255,0.55); background: rgba(124,108,255,0.16);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .hero-tag:hover {
+    border-color: rgba(167,155,255,0.55); background: rgba(124,108,255,0.16);
+    transform: translateY(-2px);
+  }
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+@media (max-width: 480px) {
+  .hero-desc { font-size: 15.5px; line-height: 1.75; margin-bottom: 24px; }
+  .hero-tags { gap: 8px; margin-bottom: 26px; }
+  .hero-tag { font-size: 12.5px; padding: 7px 13px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* full-width buttons stack cleanly and give a comfortable tap target */
+  .hero-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+  .hero-actions .btn { width: 100%; padding: 14px 22px; }
+}
 
 /* the primary CTA keeps a slow breathing halo so the eye lands on it first */
 .btn-glow { position: relative; }
@@ -292,10 +299,20 @@ onMounted(() => {
      transform — otherwise it would outrank the pointer-tilt transform */
   animation: ledgerSlipIn 0.6s ease 80ms backwards;
 }
-.ledger-slip:hover { box-shadow:
-  inset 0 1px 0 rgba(255,255,255,0.10),
-  0 34px 70px -22px rgba(0,0,0,0.7),
-  0 0 120px -12px var(--glow-violet); }
+@media (hover: hover) {
+  .ledger-slip:hover { box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.10),
+    0 34px 70px -22px rgba(0,0,0,0.7),
+    0 0 120px -12px var(--glow-violet); }
+}
+@media (max-width: 480px) {
+  /* tighter box + smaller line type so the longest entry
+     ("โดเมน + SSL Certificate") still fits without the ellipsis */
+  .ledger-slip { padding: 22px 18px 24px; border-radius: 18px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .ledger-line__label { font-size: 12.5px; }
+  .ledger-line__amount { font-size: 12px; }
+  .ledger-slip__balance-value { font-size: 20px; }
+}
 @keyframes ledgerSlipIn {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
@@ -357,6 +374,15 @@ onMounted(() => {
   50%      { transform: translateY(-10px); }
 }
 @media (prefers-reduced-motion: reduce) { .mock-float { animation: none; } }
+
+/* Phone: the chips are dropped and the panel stops reserving room for them.
+   These two live *after* the base rules on purpose — a media query adds no
+   specificity, so hoisting them up with the other 900px overrides would let the
+   later `display: flex` / `min-height: 380px` win and put the chips back. */
+@media (max-width: 900px) {
+  .mock-float { display: none; }
+  .hero-visual { min-height: 0; }
+}
 .mock-float__title { font-size: 12px; font-weight: 700; color: var(--ink); }
 .mock-float__meta { font-size: 11px; font-weight: 700; color: var(--blue-400); font-family: var(--font-mono); }
 .mock-float__meta--sub { font-weight: 500; color: var(--ink-mute); font-family: inherit; }

@@ -36,7 +36,9 @@ const benefits = [
   border-bottom: 1px solid rgba(255,255,255,0.1);
   transition: padding-left var(--ease-dur) var(--ease-out);
 }
-.benefit-row:hover { padding-left: 8px; }
+@media (hover: hover) {
+  .benefit-row:hover { padding-left: 8px; }
+}
 .benefit-row--last { border-bottom: none; }
 .benefit-check {
   width: 24px; height: 24px; border-radius: 999px; margin-top: 1px; flex-shrink: 0;
@@ -46,8 +48,13 @@ const benefits = [
               color var(--ease-dur) var(--ease-out),
               box-shadow var(--ease-dur) var(--ease-out);
 }
-.benefit-row:hover .benefit-check {
-  background: var(--credit-500); color: #07130C;
-  box-shadow: 0 0 18px -2px rgba(34,197,94,0.75);
+@media (hover: hover) {
+  .benefit-row:hover .benefit-check {
+    background: var(--credit-500); color: #07130C;
+    box-shadow: 0 0 18px -2px rgba(34,197,94,0.75);
+  }
+}
+@media (max-width: 640px) {
+  .benefit-row { gap: 13px; padding: 18px 0; }
 }
 </style>

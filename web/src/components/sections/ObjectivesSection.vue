@@ -29,7 +29,7 @@ const objectives = [
     desc: 'พัฒนาระบบจัดการตารางกำหนดการชำระเงินและรอบเรียกเก็บเงิน พร้อมระบบแจ้งเตือนอัตโนมัติผ่านอีเมลและช่องทางสื่อสารภายในองค์กร (Slack)'
   },
   {
-    icon: 'shield', color: 'var(--blue-400)',
+    icon: 'flask', color: 'var(--blue-400)',
     title: 'ทดสอบความถูกต้องก่อนใช้งานจริง',
     desc: 'ทดสอบประสิทธิภาพและความถูกต้องของระบบ ทั้งความแม่นยำของการแจ้งเตือนและความสมบูรณ์ของการบันทึกข้อมูล ก่อนนำไปใช้งานจริง'
   }
@@ -47,9 +47,11 @@ const objectives = [
   filter: drop-shadow(0 0 14px var(--glow-violet));
   transition: transform var(--ease-dur) var(--ease-out), filter var(--ease-dur) var(--ease-out);
 }
-.obj-col:hover .obj-col__icon {
-  transform: translateY(-3px);
-  filter: drop-shadow(0 0 22px var(--glow-violet));
+@media (hover: hover) {
+  .obj-col:hover .obj-col__icon {
+    transform: translateY(-3px);
+    filter: drop-shadow(0 0 22px var(--glow-violet));
+  }
 }
 .obj-col__title { margin-bottom: 10px; }
 
@@ -57,5 +59,11 @@ const objectives = [
   .obj-columns { grid-template-columns: 1fr; gap: 36px; }
   .obj-col { border-left: none; padding: 28px 0 0; border-top: 1px solid rgba(255,255,255,0.12); }
   .obj-col--first { border-top: none; padding-top: 0; }
+}
+@media (max-width: 640px) {
+  .section-title { margin-bottom: 34px; }
+  .obj-columns { gap: 26px; }
+  .obj-col { padding-top: 22px; }
+  .obj-col__icon { margin-bottom: 14px; }
 }
 </style>

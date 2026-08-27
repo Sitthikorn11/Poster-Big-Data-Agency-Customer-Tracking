@@ -1,7 +1,7 @@
 <template>
   <section id="background" class="section section--light">
     <div class="wrap">
-      <div class="grid g2" style="gap:56px;align-items:start;">
+      <div class="grid g2 bg-split">
         <div>
           <div v-reveal class="eyebrow eyebrow--light"><span class="eyebrow__num">§01</span>ที่มาและความสำคัญ</div>
           <h2 v-reveal class="section-title">ต้นทุนกระจัดกระจาย ตามรายได้ไม่ทัน</h2>
@@ -35,15 +35,24 @@ import TheIcon from '../TheIcon.vue'
 const problems = [
   { icon: 'alert', tone: 'debit', title: 'ลืมชำระค่าบริการต้นทาง', desc: 'ระบบของลูกค้าใช้งานไม่ได้ (Downtime) เพราะบริการต้นทางถูกระงับ' },
   { icon: 'clock', tone: 'credit', title: 'ล่าช้าในการเรียกเก็บเงิน', desc: 'ติดตามรอบเรียกเก็บเงินจากลูกค้าไม่ทัน ทำให้กระแสเงินสดสะดุด' },
-  { icon: 'search', tone: 'blue', title: 'เอกสารจัดเก็บไม่เป็นระเบียบ', desc: 'ใบแจ้งหนี้และใบเสร็จกระจัดกระจาย ค้นหาย้อนหลังได้ยาก' }
+  { icon: 'files', tone: 'blue', title: 'เอกสารจัดเก็บไม่เป็นระเบียบ', desc: 'ใบแจ้งหนี้และใบเสร็จกระจัดกระจาย ค้นหาย้อนหลังได้ยาก' }
 ]
 </script>
 
 <style scoped>
+.bg-split { gap: 56px; align-items: start; }
 .section-title { font-size: clamp(24px, 3vw, 34px); color: var(--ink); margin-bottom: 18px; }
 .body-p { font-size: 16px; line-height: 1.85; margin-bottom: 16px; }
 .body-p:last-child { margin-bottom: 0; }
 .problem-list { display: flex; flex-direction: column; gap: 14px; }
 .problem-card { display: flex; gap: 14px; align-items: flex-start; padding: 20px; }
 .problem-card__title { font-size: 15.5px; margin-bottom: 4px; }
+
+@media (max-width: 640px) {
+  /* the two columns are stacked by now — 56px of column gap would just be a
+     hole between the paragraphs and the problem cards */
+  .bg-split { gap: 30px; }
+  .body-p { font-size: 15.5px; line-height: 1.8; }
+  .problem-card { padding: 16px; gap: 12px; }
+}
 </style>

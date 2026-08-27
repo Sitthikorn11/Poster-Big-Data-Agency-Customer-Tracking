@@ -6,23 +6,23 @@
       <p v-reveal="1" class="kicker" style="font-size:16px;margin-bottom:44px;">พัฒนาด้วยสถาปัตยกรรมที่ทันสมัย รองรับการขยายระบบและการใช้งานจริงในองค์กร</p>
 
       <div v-reveal class="subhead">เทคโนโลยีที่ใช้พัฒนา</div>
-      <div class="grid g5 tech-grid">
+      <SnapRow class="tech-grid" track-class="grid g5" label="เทคโนโลยีที่ใช้พัฒนา">
         <div v-for="(t, i) in techStack" :key="t.role" v-reveal="i" v-tilt class="card tech-card">
           <span class="icon-tile tile-logo tech-card__tile"><TechLogo :name="t.logo" :size="30" /></span>
           <div class="tech-card__role">{{ t.role }}</div>
           <div class="tech-card__name">{{ t.name }}</div>
         </div>
-      </div>
+      </SnapRow>
 
       <div v-reveal class="subhead">โมดูลหลักของระบบ</div>
-      <div class="grid g2 feature-featured">
+      <SnapRow class="feature-featured" track-class="grid g2" label="โมดูลหลักฝั่งรายรับและรายจ่าย">
         <div v-for="(f, i) in featuredModules" :key="f.title" v-reveal="i" v-tilt class="card feature-card" :class="`feature-card--${f.tone}`">
           <span :class="`icon-tile tile-${f.tone}`" style="width:54px;height:54px;"><TheIcon :name="f.icon" :size="24" /></span>
           <div class="h3t feature-card__title">{{ f.title }}</div>
           <div class="p-sub">{{ f.desc }}</div>
         </div>
-      </div>
-      <div class="grid g4 feature-compact">
+      </SnapRow>
+      <div class="grid g4 grid--pair-sm feature-compact">
         <div v-for="(f, i) in compactModules" :key="f.title" v-reveal="i" class="feature-compact-item">
           <span :class="`icon-tile tile-inline tile-${f.tone}`"><TheIcon :name="f.icon" :size="17" /></span>
           <div class="feature-compact-item__title">{{ f.title }}</div>
@@ -35,18 +35,45 @@
       <div v-reveal class="subhead">แผนผังโครงสร้างระบบ</div>
       <div class="grid g2 diagram-grid">
         <figure v-for="(d, i) in diagrams" :key="d.src" v-reveal="i" class="card diagram-card">
-          <img :src="d.src" :alt="d.caption" loading="lazy" />
+          <button type="button" class="diagram-open" @click="open(d)">
+            <img :src="d.src" :alt="d.caption" loading="lazy" />
+            <span class="diagram-hint"><TheIcon name="expand" :size="14" />แตะเพื่อดูเต็มจอ</span>
+          </button>
           <figcaption class="diagram-caption">{{ d.caption }}</figcaption>
         </figure>
       </div>
     </div>
+
+    <!-- full-screen viewer: the diagrams carry small labels that are unreadable
+         at phone width, so tapping one opens it large and pannable -->
+    <Teleport to="body">
+      <div v-if="active" class="lightbox" @click.self="close">
+        <button type="button" class="lightbox__close" aria-label="ปิด" @click="close">
+          <TheIcon name="close" :size="18" />
+        </button>
+        <div class="lightbox__stage" :class="{ 'is-zoomed': zoomed }" @click.self="close">
+          <img
+            :src="active.src"
+            :alt="active.caption"
+            class="lightbox__img"
+            @click="zoomed = !zoomed"
+          />
+        </div>
+        <div class="lightbox__caption">
+          {{ active.caption }}
+          <span class="lightbox__tip">{{ zoomed ? 'แตะรูปเพื่อย่อกลับ' : 'แตะรูปเพื่อขยาย · เลื่อนดูรายละเอียดได้' }}</span>
+        </div>
+      </div>
+    </Teleport>
   </section>
 </template>
 
 <script setup>
+import { onUnmounted, ref, watch } from 'vue'
 import TheIcon from '../TheIcon.vue'
 import TechLogo from '../TechLogo.vue'
 import FlowDiagram from '../FlowDiagram.vue'
+import SnapRow from '../SnapRow.vue'
 
 const techStack = [
   { role: 'Frontend', name: 'Vue.js 3', logo: 'vue' },
@@ -57,8 +84,8 @@ const techStack = [
 ]
 
 const featuredModules = [
-  { icon: 'invoice', tone: 'credit', title: 'การเรียกเก็บเงินจากลูกค้า', desc: 'Billing, รอบเรียกเก็บเงิน, ใบแจ้งหนี้ และใบเสร็จรับเงิน — ฝั่ง "รายรับ" ของระบบ' },
-  { icon: 'billing', tone: 'debit', title: 'ค่าใช้จ่ายของบริษัท', desc: 'Platform/ผู้ให้บริการภายนอก บัญชีบริการ รอบชำระเงิน และหลักฐานการชำระเงิน — ฝั่ง "รายจ่าย" ของระบบ' }
+  { icon: 'inflow', tone: 'credit', title: 'การเรียกเก็บเงินจากลูกค้า', desc: 'Billing, รอบเรียกเก็บเงิน, ใบแจ้งหนี้ และใบเสร็จรับเงิน — ฝั่ง "รายรับ" ของระบบ' },
+  { icon: 'outflow', tone: 'debit', title: 'ค่าใช้จ่ายของบริษัท', desc: 'Platform/ผู้ให้บริการภายนอก บัญชีบริการ รอบชำระเงิน และหลักฐานการชำระเงิน — ฝั่ง "รายจ่าย" ของระบบ' }
 ]
 
 const compactModules = [
@@ -72,6 +99,34 @@ const diagrams = [
   { src: '/images/payment-system-structure.png', caption: 'การเชื่อมโยงโครงสร้างของระบบติดตามการชำระเงินของลูกค้าและการชำระเงินบริการต่าง ๆ ของบริษัท' },
   { src: '/images/billing-payment-data-flow.png', caption: 'แผนผังโครงสร้างข้อมูลฝั่งรายรับและรายจ่ายของระบบ' }
 ]
+
+/* ------------------------------------------------------------- full-screen viewer */
+
+const active = ref(null)
+const zoomed = ref(false)
+
+function open(diagram) {
+  active.value = diagram
+  zoomed.value = false
+}
+function close() {
+  active.value = null
+}
+function onKey(event) {
+  if (event.key === 'Escape') close()
+}
+
+// hold the page still behind the overlay, and let Esc out of it
+watch(active, (open_) => {
+  document.body.style.overflow = open_ ? 'hidden' : ''
+  if (open_) window.addEventListener('keydown', onKey)
+  else window.removeEventListener('keydown', onKey)
+})
+
+onUnmounted(() => {
+  document.body.style.overflow = ''
+  window.removeEventListener('keydown', onKey)
+})
 </script>
 
 <style scoped>
@@ -105,9 +160,11 @@ const diagrams = [
               background-color var(--ease-dur) var(--ease-out),
               transform var(--ease-dur) var(--ease-out);
 }
-.feature-compact-item:hover {
-  border-color: var(--border-strong); background: var(--surface-alt);
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .feature-compact-item:hover {
+    border-color: var(--border-strong); background: var(--surface-alt);
+    transform: translateY(-3px);
+  }
 }
 .feature-compact-item__title { font-size: 14px; font-weight: 600; color: var(--ink); }
 
@@ -115,9 +172,86 @@ const diagrams = [
 
 .diagram-grid { margin-top: 0; }
 .diagram-card { padding: 14px; display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.diagram-open {
+  position: relative; display: block; width: 100%; padding: 0; border: 0; margin: 0;
+  background: none; cursor: zoom-in; border-radius: 12px; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
 .diagram-card img {
   width: 100%; height: auto; display: block; border-radius: 12px;
   border: 1px solid var(--border); background: #fff;
 }
+.diagram-hint {
+  position: absolute; right: 10px; bottom: 10px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; color: #fff;
+  background: rgba(8,9,13,0.72); border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 999px; padding: 6px 12px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
 .diagram-caption { font-size: 13.5px; color: var(--ink-mute); text-align: center; padding: 0 6px; }
+
+@media (max-width: 640px) {
+  .tech-grid { margin-bottom: 44px; }
+  .tech-card { padding: 18px 10px; }
+  .tech-card__tile { width: 46px; height: 46px; margin-bottom: 10px; }
+  .tech-card__name { font-size: 13.5px; }
+  /* the tech row becomes a swipe carousel here (see SnapRow). Every card is the
+     same height in a flex row, so centre the contents rather than letting the
+     one-line names float at the top of a box sized by the longest one. */
+  .tech-card { display: flex; flex-direction: column; justify-content: center; min-height: 150px; }
+  .feature-compact { margin-bottom: 48px; }
+  .feature-compact-item { padding: 12px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .feature-compact-item__title { font-size: 13px; line-height: 1.45; }
+  .feature-card { padding-left: 26px; }
+  .feature-card__title { font-size: 17px; }
+  .flow-block { margin-bottom: 48px; }
+}
+
+/* ------------------------------------------------------------- full-screen viewer */
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column;
+  background: rgba(4,5,9,0.94);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: lightboxIn 200ms var(--ease-out);
+}
+@keyframes lightboxIn { from { opacity: 0; } to { opacity: 1; } }
+
+.lightbox__stage {
+  flex: 1; min-height: 0; overflow: auto;
+  display: flex; align-items: center; justify-content: center;
+  padding: 56px 12px 12px;
+  /* let the OS pinch-zoom the diagram on top of our own tap-to-zoom */
+  touch-action: pinch-zoom pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.lightbox__img {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+  border-radius: 8px; background: #fff; cursor: zoom-in;
+}
+/* zoomed state: the image grows past the viewport and the stage becomes the
+   pan surface, which is how the small labels become readable on a phone */
+.lightbox__stage.is-zoomed { align-items: flex-start; justify-content: flex-start; }
+.lightbox__stage.is-zoomed .lightbox__img {
+  max-width: none; max-height: none;
+  width: 280%; height: auto; cursor: zoom-out;
+}
+
+.lightbox__close {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 40px; height: 40px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.24);
+  color: #fff; cursor: pointer;
+}
+.lightbox__caption {
+  flex-shrink: 0; padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+  font-size: 13px; line-height: 1.6; color: var(--text-onDark-soft); text-align: center;
+  border-top: 1px solid rgba(255,255,255,0.10);
+}
+.lightbox__tip { display: block; font-size: 12px; color: var(--blue-400); margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) { .lightbox { animation: none; } }
 </style>

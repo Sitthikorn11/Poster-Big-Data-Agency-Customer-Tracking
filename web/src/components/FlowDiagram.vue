@@ -34,7 +34,6 @@
           พร้อมสรุปยอดค้างชำระและรายการใกล้/เกินกำหนด ตรวจสอบย้อนหลังได้ด้วย Audit Trail
         </div>
       </div>
-      <span class="flow-sink__tile flow-sink__tile--alt"><TheIcon name="dashboard" :size="20" /></span>
     </div>
   </div>
 </template>
@@ -54,7 +53,7 @@ const lanes = [
       { icon: 'users', label: 'ลูกค้า & Application' },
       { icon: 'clock', label: 'บริการ + รอบเรียกเก็บเงิน' },
       { icon: 'invoice', label: 'ใบแจ้งหนี้' },
-      { icon: 'check', label: 'ใบเสร็จรับเงิน' }
+      { icon: 'receipt', label: 'ใบเสร็จรับเงิน' }
     ]
   },
   {
@@ -66,7 +65,7 @@ const lanes = [
       { icon: 'server', label: 'ผู้ให้บริการภายนอก' },
       { icon: 'key', label: 'บัญชีบริการ' },
       { icon: 'billing', label: 'ค่าใช้จ่าย + รอบชำระ' },
-      { icon: 'shield', label: 'หลักฐานการชำระเงิน' }
+      { icon: 'paperclip', label: 'หลักฐานการชำระเงิน' }
     ]
   }
 ]
@@ -94,7 +93,8 @@ onUnmounted(() => { if (observer) observer.disconnect() })
   padding: 30px 28px 32px;
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
 }
-@media (max-width: 640px) { .flow { padding: 24px 18px 26px; } }
+@media (max-width: 900px) { .flow { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (max-width: 640px) { .flow { padding: 22px 14px 24px; } }
 
 /* ------------------------------------------------------------------ lanes */
 
@@ -127,7 +127,9 @@ onUnmounted(() => { if (observer) observer.disconnect() })
   transition-delay: calc(var(--d) * 140ms);
 }
 .is-drawn .flow-node { opacity: 1; transform: none; }
-.flow-node:hover { border-color: var(--border-strong); background: rgba(255,255,255,0.06); }
+@media (hover: hover) {
+  .flow-node:hover { border-color: var(--border-strong); background: rgba(255,255,255,0.06); }
+}
 
 .flow-node__tile {
   width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
@@ -212,7 +214,6 @@ onUnmounted(() => { if (observer) observer.disconnect() })
   background: rgba(124,108,255,0.22); color: var(--blue-200);
   display: flex; align-items: center; justify-content: center;
 }
-.flow-sink__tile--alt { background: rgba(34,211,238,0.18); color: #A5F3FC; }
 .flow-sink__title { font-size: 15.5px; font-weight: 700; color: var(--text-onDark-strong); margin-bottom: 4px; }
 .flow-sink__desc { font-size: 13.5px; color: var(--text-onDark-soft); line-height: 1.7; }
 
@@ -229,7 +230,20 @@ onUnmounted(() => { if (observer) observer.disconnect() })
   .flow-link__pulse { left: -2px; margin-top: 0; }
   .is-drawn .flow-link__pulse { animation-name: sparkFall; }
   .flow-sink { flex-wrap: wrap; }
-  .flow-sink__tile--alt { display: none; }
+}
+
+@media (max-width: 640px) {
+  .flow-lane + .flow-lane { margin-top: 24px; padding-top: 22px; }
+  .flow-lane__head { gap: 8px; margin-bottom: 14px; }
+  .flow-lane__title { font-size: 13.5px; }
+  .flow-node { padding: 12px 14px; gap: 12px; }
+  .flow-node__tile { width: 36px; height: 36px; }
+  .flow-node__label { font-size: 12px; }
+  /* keep the rail on the tile's centre line after the tile shrinks */
+  .flow-link { margin-left: 33px; }
+  .flow-sink { gap: 12px; padding: 16px; }
+  .flow-sink__title { font-size: 14.5px; }
+  .flow-sink__desc { font-size: 12.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

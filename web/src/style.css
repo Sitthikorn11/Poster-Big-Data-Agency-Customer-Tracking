@@ -62,10 +62,15 @@ body {
   background: var(--bg-void);
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+  /* `clip`, not `hidden`: it contains a stray overflowing decoration without
+     creating a scroll container, which would break the sticky nav */
+  overflow-x: clip;
 }
 
 a { color: var(--blue-500); text-decoration: none; }
-a:hover { color: var(--blue-400); }
+@media (hover: hover) {
+  a:hover { color: var(--blue-400); }
+}
 
 svg { display: block; }
 .icon { flex-shrink: 0; }
@@ -76,8 +81,17 @@ p { margin: 0; }
 
 .tabular { font-variant-numeric: tabular-nums; }
 
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-.section { padding: 104px 0; scroll-margin-top: 96px; position: relative; }
+/* `--wrap-pad` is the gutter every full-bleed child measures against. The
+   safe-area maxes only bite on notched phones held in landscape, where the
+   cutout eats into the side the text would otherwise start at. */
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  --wrap-pad: 28px;
+  padding: 0 max(var(--wrap-pad), env(safe-area-inset-right)) 0 max(var(--wrap-pad), env(safe-area-inset-left));
+}
+/* `--nav-h` is published by NavBar from its own measured height, so an anchor
+   jump always lands clear of the bar however many rows it wraps onto */
+.section { padding: 104px 0; scroll-margin-top: calc(var(--nav-h, 72px) + 24px); position: relative; }
 /* section seam: a hairline that glows toward the middle of the page rather than
    a flat 1px rule, so sections separate without ever looking boxed-in */
 .section::before,
@@ -93,7 +107,11 @@ p { margin: 0; }
 }
 @media (max-width: 768px) {
   .section { padding: 72px 0; }
-  .wrap { padding: 0 20px; }
+  .wrap { --wrap-pad: 20px; }
+}
+@media (max-width: 480px) {
+  .section { padding: 60px 0; }
+  .wrap { --wrap-pad: 16px; }
 }
 
 .eyebrow {
@@ -124,24 +142,29 @@ p { margin: 0; }
               color var(--ease-dur) var(--ease-out);
 }
 .btn .icon { transition: transform var(--ease-dur) var(--ease-out); }
-.btn:hover .icon { transform: translateX(3px); }
 .btn:active { transform: translateY(0) scale(0.985); }
 
 .btn-primary {
   background: var(--blue-500); color: #fff; border-radius: 8px;
   box-shadow: 0 12px 30px -10px rgba(139,124,255,0.6);
 }
-.btn-primary:hover {
-  background: var(--blue-400); color: #16121F;
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 18px 44px -12px rgba(139,124,255,0.85), 0 0 0 6px rgba(139,124,255,0.12);
-}
 .btn-ghost {
   border-color: rgba(255,255,255,0.32); color: #fff; border-radius: 9999px;
 }
-.btn-ghost:hover {
-  border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); color: #fff;
-  transform: translateY(-2px);
+
+/* Hover payloads live behind `hover: hover` so a tap on a phone doesn't leave
+   the lifted/glowing state stuck on the element until the next tap elsewhere. */
+@media (hover: hover) {
+  .btn:hover .icon { transform: translateX(3px); }
+  .btn-primary:hover {
+    background: var(--blue-400); color: #16121F;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 18px 44px -12px rgba(139,124,255,0.85), 0 0 0 6px rgba(139,124,255,0.12);
+  }
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); color: #fff;
+    transform: translateY(-2px);
+  }
 }
 
 .section--dark, .section--light, .section--muted { background: transparent; }
@@ -159,6 +182,9 @@ p { margin: 0; }
 }
 @media (max-width: 640px) {
   .g2, .g3, .g4, .g5 { grid-template-columns: 1fr; }
+  /* opt-in: short, label-sized cards stay paired on a phone instead of turning
+     the section into a long single-file scroll */
+  .grid--pair-sm { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
 
 /* glass cards */
@@ -171,10 +197,18 @@ p { margin: 0; }
               box-shadow var(--ease-dur) var(--ease-out),
               transform var(--ease-dur) var(--ease-out);
 }
-.card:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-alt);
-  box-shadow: 0 24px 50px -26px rgba(0,0,0,0.8);
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-alt);
+    box-shadow: 0 24px 50px -26px rgba(0,0,0,0.8);
+  }
+}
+/* On phones the backdrop behind a card is essentially the flat void — the blur
+   buys no visible depth there and costs a compositor pass per card while
+   scrolling, so drop it and keep the same surface tint. */
+@media (max-width: 900px) {
+  .card { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 .icon-tile { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
 .icon-tile.tile-inline { margin-bottom: 0; flex-shrink: 0; }
@@ -208,14 +242,16 @@ p { margin: 0; }
   box-shadow: 0 12px 40px -22px rgba(0,0,0,0.95);
 }
 .nav-inner {
-  max-width: 1180px; margin: 0 auto; padding: 14px 28px;
-  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  max-width: 1180px; margin: 0 auto;
+  padding: 14px 28px;
+  padding-right: max(28px, env(safe-area-inset-right));
+  padding-left: max(28px, env(safe-area-inset-left));
+  display: flex; align-items: center; gap: 20px;
 }
-.nav-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; text-decoration: none; }
-.nav-brand-text { font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--text-onDark-strong); }
+/* Below the desktop breakpoint the links live in the full-screen menu instead,
+   which keeps the bar to a single thin row on a phone. */
 .nav-links {
-  display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none;
-  order: 3; flex-basis: 100%; padding-top: 2px;
+  display: none; gap: 28px; overflow-x: auto; scrollbar-width: none;
 }
 .nav-links::-webkit-scrollbar { display: none; }
 .nav-links a {
@@ -230,14 +266,26 @@ p { margin: 0; }
   background: linear-gradient(90deg, var(--blue-500), #22D3EE);
   transition: left var(--ease-dur) var(--ease-out), right var(--ease-dur) var(--ease-out);
 }
-.nav-links a:hover { color: var(--blue-400); }
-.nav-links a:hover::after,
+@media (hover: hover) {
+  .nav-links a:hover { color: var(--blue-400); }
+  .nav-links a:hover::after { left: 0; right: 0; }
+}
 .nav-links a.is-active::after { left: 0; right: 0; }
 .nav-links a.is-active { color: var(--text-onDark-strong); }
 @media (min-width: 980px) {
-  .nav-links { order: 0; flex-basis: auto; padding-top: 0; }
-  .nav-inner { flex-wrap: nowrap; }
+  .nav-links { display: flex; margin-right: auto; }
 }
+@media (max-width: 640px) {
+  .nav { backdrop-filter: blur(10px) saturate(130%); -webkit-backdrop-filter: blur(10px) saturate(130%); }
+  .nav-inner {
+    padding: 8px 16px; gap: 12px;
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+}
+/* the menu overlay sits above everything; the floating CTA underneath it would
+   otherwise glow faintly through the glass */
+body.is-menu-open .fab { opacity: 0; pointer-events: none; }
 
 /* =========================================================================
    Motion system — scroll reveal, pointer tilt, gradient type, cursor glow

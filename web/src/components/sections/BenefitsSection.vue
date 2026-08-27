@@ -2,7 +2,7 @@
   <section id="benefits" class="section section--dark">
     <div class="wrap" style="position:relative;">
       <div v-reveal class="eyebrow eyebrow--dark"><span class="eyebrow__num">§04</span>ประโยชน์ที่ได้รับ</div>
-      <h2 v-reveal class="section-title">ผลลัพธ์ที่องค์กรจะได้รับ</h2>
+      <h2 v-reveal="1" class="section-title">ผลลัพธ์ที่องค์กรจะได้รับ</h2>
       <div class="benefit-list">
         <div v-for="(b, i) in benefits" :key="b.title" v-reveal="i" class="benefit-row" :class="{ 'benefit-row--last': i === benefits.length - 1 }">
           <span class="benefit-check"><TheIcon name="check" :size="14" /></span>

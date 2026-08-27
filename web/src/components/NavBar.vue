@@ -1,13 +1,6 @@
 <template>
   <div ref="navEl" class="nav" :class="{ 'nav--scrolled': scrolled }">
     <div class="nav-inner">
-      <!-- brand + burger only exist below the desktop breakpoint, where the link
-           row is replaced by the full-screen menu -->
-      <a href="#hero" class="nav-brand" @click="closeMenu">
-        <span class="nav-brand__mark"><TheIcon name="logo" :size="15" /></span>
-        <span class="nav-brand__text">ระบบติดตามการชำระเงิน</span>
-      </a>
-
       <nav ref="linksEl" class="nav-links">
         <a
           v-for="link in links"
@@ -220,21 +213,12 @@ onUnmounted(() => {
 .nav-cta:hover .icon { transform: translateX(3px); }
 @media (min-width: 980px) { .nav-cta { display: inline-flex; } }
 
-/* ---------------------------------------------------------- brand + burger */
+/* ----------------------------------------------------------------- burger */
 
-.nav-brand { display: flex; align-items: center; gap: 9px; min-width: 0; margin-right: auto; }
-.nav-brand__mark {
-  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
-  background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
-  display: flex; align-items: center; justify-content: center; color: #fff;
-}
-.nav-brand__text {
-  font-size: 14px; font-weight: 700; color: var(--text-onDark-strong);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-
+/* the only thing in the bar below the breakpoint, so it pushes itself to the
+   trailing edge instead of relying on a sibling's `margin-right: auto` */
 .nav-burger {
-  width: 44px; height: 44px; flex-shrink: 0; margin-right: -8px;
+  width: 44px; height: 44px; flex-shrink: 0; margin-left: auto; margin-right: -8px;
   display: flex; align-items: center; justify-content: center;
   background: none; border: 0; padding: 0; cursor: pointer;
   color: var(--text-onDark-strong);
@@ -244,9 +228,9 @@ onUnmounted(() => {
 .nav-burger:active { color: var(--blue-400); }
 
 /* Above the breakpoint the inline link row is the navigation, so the mobile
-   affordances step aside entirely. */
+   affordance steps aside entirely. */
 @media (min-width: 980px) {
-  .nav-brand, .nav-burger { display: none; }
+  .nav-burger { display: none; }
 }
 
 /* --------------------------------------------------------------- overlay */

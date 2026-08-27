@@ -37,12 +37,13 @@ next to the markup that renders it — there is no separate content/data layer.
 **Three things must stay in sync manually:**
 - `NavBar.vue`'s `links` array ↔ the `id` on each `<section>`. NavBar resolves the ids on mount
   and drives the anchor jumps, the active-link highlight, and the mobile menu's list from them.
-  Not every section is a link: `#hero` is only the brand's target and `StatsSection` has no id at
-  all. Both CTAs (the bar's and the menu's) point at `#architecture`.
-- `ClosingCtaSection.vue` exists but is **not** mounted in `App.vue`. Treat it as parked, not
-  dead, until told otherwise. (`StatsSection.vue` *is* mounted, between Hero and Background.)
-- Two sections deliberately opt out of the `.section` class — `HeroSection` is `.hero` and
-  `StatsSection` is `.stats-section` — so anything keyed off `.section` in `style.css` has to
+  Not every section is a link: `#hero` is only the footer's "หน้าแรก" target. Both CTAs
+  (the bar's and the menu's) point at `#architecture`.
+- `ClosingCtaSection.vue` and `StatsSection.vue` exist but are **not** mounted in `App.vue`.
+  Treat them as parked, not dead, until told otherwise. (StatsSection — the 6+/5+/6+/2+ counter
+  strip — used to sit between Hero and Background; it was removed from the page on request.)
+- Two blocks deliberately opt out of the `.section` class — `HeroSection` is `.hero` and the
+  parked `StatsSection` is `.stats-section` — so anything keyed off `.section` in `style.css` has to
   name them too. Today that is the seam (`.section::before, .stats-section::before`) and the
   z-index lift that keeps content above the cursor glow (`.section > .wrap, .stats-section > .wrap`).
   A new non-`.section` block needs adding to those selector lists by hand.
@@ -68,7 +69,8 @@ Conventions the file encodes, worth preserving:
   so a counting stat doesn't jitter as digit widths change.
 - Every hover payload sits inside `@media (hover: hover)` so a phone tap doesn't leave a card
   stuck in its lifted state.
-- `--ease-out` / `--ease-dur` are the single easing pair for interactive transitions.
+- `--ease-out` / `--ease-dur` are the single easing pair for interactive transitions; `--ease-spring`
+  is the entrance-only curve (see Motion below) and does not belong on hovers.
 - `NavBar` measures itself and publishes `--nav-h` on `:root`; `.section`'s `scroll-margin-top`
   reads it, so anchor jumps clear the bar however many rows it wraps onto.
 - Phone-width overrides intentionally drop expensive effects (`backdrop-filter` on `.card` under
@@ -89,7 +91,8 @@ and the desktop breakpoint the link row still scrolls sideways, so `centerActive
 active link into the middle with `scrollLeft` — `scrollIntoView` would drag the page too.
 
 **Mobile navigation.** Under 980px the inline `.nav-links` row is `display: none` and `NavBar`
-shows a brand + hamburger instead, opening a `<Teleport>`ed full-screen glass overlay. The body
+shows a lone hamburger instead — no brand mark, matching the desktop bar, which carries none
+either — opening a `<Teleport>`ed full-screen glass overlay. The body
 scroll lock is applied *imperatively* (not via a `watch`) so it is released in the same tick as
 the link click — a lock still in place when the browser runs the anchor's default action would
 block the smooth scroll. `FloatingCta.vue` is the phone-only pill that appears once the hero is
@@ -117,7 +120,10 @@ symbols.
 
 **Motion** (`src/motion.js`, registered as global directives in `main.js`):
 - `v-reveal` / `v-reveal="3"` (stagger index → 90ms steps) / `v-reveal="{ delay }"` — IntersectionObserver
-  fade+rise, plus a scroll sweep that catches elements a fast flick carried past the observer.
+  fade + spring-rise, plus a scroll sweep that catches elements a fast flick carried past the observer.
+  Section heads are staggered by hand so the copy cascades rather than landing as one block: eyebrow
+  `v-reveal`, `.section-title` `v-reveal="1"`, each following `.kicker` `2`, `3`, … Grids keep their
+  own `v-reveal="i"` counting from 0.
 - `v-tilt` — pointer-tracking 3D tilt with a border light source (`.tilt` in style.css).
 - `countUp(target, onTick, duration)` and `onEnterView(el, cb, threshold)` for stat/number
   animations (`StatsSection`, `FlowDiagram`, `SnapRow` all use `onEnterView`).
@@ -127,8 +133,11 @@ symbols.
 
 Two guards run through everything: `isMotionOff()` (prefers-reduced-motion → jump to final state)
 and `isLightMotionDevice()` (coarse pointer or <900px → skip pointer-driven effects entirely).
-Any new animation should respect both. Note `.reveal` animates the standalone `translate`
-property on purpose, leaving `transform` free for tilt and hover-lift on the same element.
+Any new animation should respect both. Note `.reveal` animates the standalone `translate` and
+`scale` properties on purpose, leaving `transform` free for tilt and hover-lift on the same
+element. Those two ride `--ease-spring` (overshoots its end value ~9%, which *is* the bounce)
+while opacity stays on `--ease-out` in the same rule — an overshooting curve on opacity clamps at
+1 and shows as a flat spot mid-fade, so never put opacity on `--ease-spring`.
 
 The JS guards only cover JS-driven motion. Anything animated purely in CSS — the nav overlay's
 staggered links, the `FloatingCta` transition, `FlowDiagram`'s rails and sparks, `.grad-text` —

@@ -51,15 +51,18 @@
               :style="{ '--i': i }"
             >
               <span class="ledger-line__label">{{ line.label }}</span>
+              <span class="ledger-line__leader" aria-hidden="true"></span>
               <span class="ledger-line__amount" :class="`ledger-line__amount--${line.tone}`">{{ line.tone === 'credit' ? '+' : '−' }}฿{{ line.amount }}</span>
             </div>
           </div>
 
           <div class="ledger-slip__rule ledger-slip__rule--double"></div>
 
-          <div class="ledger-slip__balance">
-            <span>ยอดคงเหลือสุทธิ</span>
-            <span class="ledger-slip__balance-value tabular">฿{{ displayBalance.toLocaleString('th-TH') }}</span>
+          <div class="ledger-slip__total">
+            <div class="ledger-slip__balance">
+              <span class="ledger-slip__balance-label">ยอดคงเหลือสุทธิ</span>
+              <span class="ledger-slip__balance-value tabular">฿{{ displayBalance.toLocaleString('th-TH') }}</span>
+            </div>
           </div>
         </div>
 
@@ -284,66 +287,160 @@ onMounted(() => {
 /* ledger-slip: the page's signature — a live glass statement panel, glowing on the void */
 .ledger-slip {
   position: relative;
-  background: var(--surface-alt);
+  /* three stacked layers, painted top-down: a specular sheet in the upper-left
+     corner, a violet bloom rising from the lower-right, then the glass tint —
+     one flat fill is what made the panel read as a plain box */
+  background:
+    radial-gradient(120% 78% at 14% -10%, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0) 56%),
+    radial-gradient(92% 62% at 88% 110%, rgba(124,108,255,0.18) 0%, rgba(124,108,255,0) 64%),
+    linear-gradient(158deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.032) 46%, rgba(255,255,255,0.058) 100%);
   border: 1px solid var(--border-strong);
-  border-radius: 22px;
+  border-radius: 24px;
   max-width: 390px;
   margin: 0 auto;
-  padding: 28px 26px 32px;
-  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  padding: 30px 28px;
+  backdrop-filter: blur(28px) saturate(135%); -webkit-backdrop-filter: blur(28px) saturate(135%);
+  /* the tight 2px shadow is what sets the panel *on* the void instead of
+     floating in a soft haze — the wide one alone reads as fog */
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.08),
-    0 30px 60px -20px rgba(0,0,0,0.65),
+    inset 0 1px 0 rgba(255,255,255,0.14),
+    inset 0 -1px 0 rgba(255,255,255,0.04),
+    0 2px 6px -2px rgba(0,0,0,0.5),
+    0 30px 60px -20px rgba(0,0,0,0.7),
     0 0 90px -15px var(--glow-violet);
   /* `backwards` (not `forwards`) so the finished animation stops asserting a
      transform — otherwise it would outrank the pointer-tilt transform */
   animation: ledgerSlipIn 0.6s ease 80ms backwards;
 }
+
+/* the bezel: a 1px ring whose brightness travels around the edge, so the panel
+   catches light like milled metal rather than sitting in a flat white outline.
+   `::after` is already spoken for by `.tilt`'s pointer light — this is `::before`. */
+.ledger-slip::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit;
+  padding: 1px; pointer-events: none;
+  background: linear-gradient(150deg,
+    rgba(255,255,255,0.60) 0%,
+    rgba(167,155,255,0.34) 24%,
+    rgba(255,255,255,0.05) 50%,
+    rgba(124,108,255,0.32) 74%,
+    rgba(255,255,255,0.32) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+}
+/* pull the tilt light out to the same ring so the two edges coincide on hover */
+.ledger-slip::after { inset: -1px; }
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  /* the bezel covers the border box exactly; the flat border underneath would
+     only double the edge up to 2px */
+  .ledger-slip { border-color: transparent; }
+}
 @media (hover: hover) {
   .ledger-slip:hover { box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.10),
-    0 34px 70px -22px rgba(0,0,0,0.7),
+    inset 0 1px 0 rgba(255,255,255,0.18),
+    inset 0 -1px 0 rgba(255,255,255,0.05),
+    0 2px 6px -2px rgba(0,0,0,0.5),
+    0 34px 70px -22px rgba(0,0,0,0.75),
     0 0 120px -12px var(--glow-violet); }
-}
-@media (max-width: 480px) {
-  /* tighter box + smaller line type so the longest entry
-     ("โดเมน + SSL Certificate") still fits without the ellipsis */
-  .ledger-slip { padding: 22px 18px 24px; border-radius: 18px; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .ledger-line__label { font-size: 12.5px; }
-  .ledger-line__amount { font-size: 12px; }
-  .ledger-slip__balance-value { font-size: 20px; }
 }
 @keyframes ledgerSlipIn {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.ledger-slip__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.ledger-slip__title { font-size: 14.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.005em; }
-.ledger-slip__period { font-size: 11.5px; color: var(--ink-mute); margin-top: 2px; }
-.ledger-slip__no { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ink-mute); white-space: nowrap; }
+.ledger-slip__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+/* the display face on the panel title ties it to the page's headings — at
+   14.5px/800 it was reading as UI chrome rather than a document masthead */
+.ledger-slip__title { font-family: var(--font-display); font-size: 16.5px; font-weight: 700; color: var(--ink); letter-spacing: 0.005em; }
+.ledger-slip__period { font-size: 11.5px; color: var(--ink-mute); margin-top: 3px; }
+.ledger-slip__no { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; color: var(--ink-mute); white-space: nowrap; margin-top: 2px; }
 
-.ledger-slip__rule { border-top: 1px solid var(--border); margin: 16px 0 10px; }
-.ledger-slip__rule--double { border-top: 1.5px solid var(--border-strong); margin: 14px 0 12px; }
+/* hairlines that fade at both ends and brighten toward the middle — the same
+   idea as the section seam, so a rule separates without ever looking boxed-in */
+.ledger-slip__rule {
+  border: 0; height: 1px; margin: 18px 0 12px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.16) 14%, rgba(167,155,255,0.40) 50%, rgba(255,255,255,0.16) 86%, transparent 100%);
+}
+/* the closing rule is a statement's engraved double line: two hairlines with a
+   2px gutter, drawn as two background layers on one element */
+.ledger-slip__rule--double {
+  height: 4px; margin: 16px 0 0;
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.22) 12%, rgba(167,155,255,0.55) 50%, rgba(255,255,255,0.22) 88%, transparent 100%) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.10) 16%, rgba(167,155,255,0.26) 50%, rgba(255,255,255,0.10) 84%, transparent 100%) 0 3px / 100% 1px no-repeat;
+}
 
 .ledger-line {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 5px 0;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 0;
   animation: ledgerPrint 0.5s ease backwards;
   animation-delay: calc(680ms + var(--i) * 90ms);
 }
-.ledger-line__label { font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ledger-line__amount { font-family: var(--font-mono); font-weight: 600; font-size: 12.5px; white-space: nowrap; flex-shrink: 0; }
-.ledger-line__amount--credit { color: var(--credit-400); }
-.ledger-line__amount--debit { color: var(--debit-400); }
+.ledger-line__label { flex: 0 1 auto; font-size: 13px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* dot leader, straight off a printed statement: it ties each label to its own
+   amount and is what makes the column read as a ledger instead of a list */
+.ledger-line__leader {
+  flex: 1 1 14px; min-width: 14px; align-self: center;
+  height: 1px; transform: translateY(2px);
+  background-image: radial-gradient(circle, rgba(255,255,255,0.20) 0.9px, transparent 1px);
+  background-size: 5px 1px; background-repeat: repeat-x;
+  /* fade both ends so the dots emerge out of the gap instead of butting hard
+     against the label and the figure — a hard-ended run reads as a contents
+     page, this reads as engraving */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 76%, transparent 100%);
+}
+.ledger-line__amount { font-family: var(--font-mono); font-weight: 600; font-size: 12.5px; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; white-space: nowrap; flex-shrink: 0; }
+/* the halo is what keeps credit/debit reading as lit figures on glass rather
+   than flat colored text — kept dim enough that the total still wins the eye */
+.ledger-line__amount--credit { color: var(--credit-400); text-shadow: 0 0 18px rgba(74,222,128,0.30); }
+.ledger-line__amount--debit { color: var(--debit-400); text-shadow: 0 0 18px rgba(248,113,113,0.26); }
 
-.ledger-slip__balance { display: flex; align-items: baseline; justify-content: space-between; font-weight: 800; }
-.ledger-slip__balance-value { font-family: var(--font-mono); font-size: 22px; color: var(--blue-400); text-shadow: 0 0 24px var(--glow-violet); }
+/* the total sits on its own plate so the eye lands on the number last and stays */
+.ledger-slip__total {
+  margin-top: 14px; padding: 14px 16px 13px; border-radius: 16px;
+  background: linear-gradient(140deg, rgba(124,108,255,0.20) 0%, rgba(124,108,255,0.06) 58%, rgba(34,211,238,0.08) 100%);
+  border: 1px solid rgba(167,155,255,0.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 26px -18px rgba(124,108,255,0.9);
+}
+.ledger-slip__balance { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ledger-slip__balance-label { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+.ledger-slip__balance-value {
+  font-family: var(--font-mono); font-size: 25px; font-weight: 700; letter-spacing: -0.01em;
+  background: linear-gradient(105deg, #FFFFFF 0%, #D9D4FF 34%, #A79BFF 64%, #C9F2FA 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  /* text-shadow can't reach glyphs whose fill is clipped away — drop-shadow
+     works off the rendered shape, so the glow survives the gradient clip */
+  filter: drop-shadow(0 0 18px rgba(167,155,255,0.45));
+}
 
 .ledger-slip__stamp {
-  display: inline-block; margin-left: 4px;
-  font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
-  color: var(--blue-400); border: 1px solid var(--border-strong); border-radius: 5px;
-  padding: 1px 6px;
+  display: inline-block; margin-left: 5px; vertical-align: 1px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.03em;
+  color: var(--blue-200);
+  background: linear-gradient(140deg, rgba(167,155,255,0.26), rgba(124,108,255,0.10));
+  border: 1px solid rgba(167,155,255,0.34); border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 1px 7px;
+}
+
+/* Phone overrides for the slip live *after* every base rule above on purpose:
+   a media query adds no specificity, so up at the top of the block the base
+   font sizes below simply outranked them and never shrank. */
+@media (max-width: 480px) {
+  /* tighter box + smaller line type so the longest entry
+     ("โดเมน + SSL Certificate") still fits without the ellipsis */
+  .ledger-slip { padding: 22px 18px; border-radius: 20px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .ledger-slip__title { font-size: 15px; }
+  .ledger-line__label { font-size: 12.5px; }
+  .ledger-line__amount { font-size: 12px; }
+  /* the leader is the first thing to go — those labels need every pixel */
+  .ledger-line__leader { display: none; }
+  .ledger-line { gap: 12px; }
+  .ledger-slip__total { padding: 12px 14px; border-radius: 14px; }
+  .ledger-slip__balance-value { font-size: 21px; }
 }
 
 @keyframes ledgerPrint {
@@ -355,11 +452,30 @@ onMounted(() => {
 }
 
 .mock-float {
-  position: absolute; background: var(--surface-alt); border-radius: 14px;
-  padding: 12px 14px; box-shadow: 0 18px 38px -14px rgba(0,0,0,0.55);
-  display: flex; align-items: center; gap: 10px;
-  border: 1px solid var(--border);
-  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  position: absolute; border-radius: 16px;
+  padding: 13px 16px;
+  /* same material recipe as the slip, one notch quieter — the chips are
+     satellites and shouldn't compete with the panel for light */
+  background:
+    radial-gradient(130% 95% at 8% -25%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(155deg, rgba(255,255,255,0.095) 0%, rgba(255,255,255,0.035) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.14),
+    0 2px 5px -2px rgba(0,0,0,0.5),
+    0 20px 42px -16px rgba(0,0,0,0.72),
+    0 0 46px -20px var(--glow-violet);
+  display: flex; align-items: center; gap: 11px;
+  border: 1px solid rgba(255,255,255,0.16);
+  backdrop-filter: blur(20px) saturate(135%); -webkit-backdrop-filter: blur(20px) saturate(135%);
+}
+/* the chip tiles are jewels, not flat swatches: a lit gradient with its own
+   ring, sized down from the 46px section-card tile */
+.mock-float .icon-tile {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(145deg, rgba(167,155,255,0.32), rgba(124,108,255,0.12));
+  border: 1px solid rgba(167,155,255,0.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.20);
+  color: var(--blue-200);
 }
 .mock-float--invoice {
   left: -26px; top: -42px; max-width: 220px;
@@ -383,7 +499,7 @@ onMounted(() => {
   .mock-float { display: none; }
   .hero-visual { min-height: 0; }
 }
-.mock-float__title { font-size: 12px; font-weight: 700; color: var(--ink); }
-.mock-float__meta { font-size: 11px; font-weight: 700; color: var(--blue-400); font-family: var(--font-mono); }
+.mock-float__title { font-size: 12.5px; font-weight: 700; color: var(--ink); letter-spacing: 0.002em; }
+.mock-float__meta { font-size: 11px; font-weight: 700; color: var(--blue-400); font-family: var(--font-mono); letter-spacing: 0.01em; }
 .mock-float__meta--sub { font-weight: 500; color: var(--ink-mute); font-family: inherit; }
 </style>

@@ -2,7 +2,7 @@
   <section id="objectives" class="section section--dark">
     <div class="wrap" style="position:relative;">
       <div v-reveal class="eyebrow eyebrow--dark"><span class="eyebrow__num">§02</span>วัตถุประสงค์</div>
-      <h2 v-reveal class="section-title">สิ่งที่โครงงานนี้ตั้งใจแก้ไข</h2>
+      <h2 v-reveal="1" class="section-title">สิ่งที่โครงงานนี้ตั้งใจแก้ไข</h2>
       <div class="obj-columns">
         <div v-for="(o, i) in objectives" :key="o.title" v-reveal="i" class="obj-col" :class="{ 'obj-col--first': i === 0 }">
           <TheIcon :name="o.icon" :size="32" class="obj-col__icon" :style="{ color: o.color }" />

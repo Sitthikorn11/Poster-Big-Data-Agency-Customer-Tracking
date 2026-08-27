@@ -2,8 +2,8 @@
   <section id="architecture" class="section section--light">
     <div class="wrap">
       <div v-reveal class="eyebrow eyebrow--light"><span class="eyebrow__num">§03</span>โครงสร้างระบบ</div>
-      <h2 v-reveal class="section-title">เทคโนโลยีและฟังก์ชันหลักของระบบ</h2>
-      <p v-reveal="1" class="kicker" style="font-size:16px;margin-bottom:44px;">พัฒนาด้วยสถาปัตยกรรมที่ทันสมัย รองรับการขยายระบบและการใช้งานจริงในองค์กร</p>
+      <h2 v-reveal="1" class="section-title">เทคโนโลยีและฟังก์ชันหลักของระบบ</h2>
+      <p v-reveal="2" class="kicker" style="font-size:16px;margin-bottom:44px;">พัฒนาด้วยสถาปัตยกรรมที่ทันสมัย รองรับการขยายระบบและการใช้งานจริงในองค์กร</p>
 
       <div v-reveal class="subhead">เทคโนโลยีที่ใช้พัฒนา</div>
       <SnapRow class="tech-grid" track-class="grid g5" label="เทคโนโลยีที่ใช้พัฒนา">

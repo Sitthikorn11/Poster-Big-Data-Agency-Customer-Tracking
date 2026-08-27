@@ -49,6 +49,10 @@
   /* one easing curve for every interactive transition on the page */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-dur: 340ms;
+  /* the entrance curve: same family as --ease-out but it overshoots its end
+     value ~9% before settling, which is the scroll reveal's soft bounce. Only
+     for properties that may pass their target — never opacity, which clamps. */
+  --ease-spring: cubic-bezier(0.18, 1.34, 0.38, 1);
 }
 
 * { box-sizing: border-box; }
@@ -291,17 +295,23 @@ body.is-menu-open .fab { opacity: 0; pointer-events: none; }
    Motion system — scroll reveal, pointer tilt, gradient type, cursor glow
    ========================================================================= */
 
-/* Reveal moves the element with the standalone `translate` property, not
-   `transform` — that leaves `transform` free for the tilt and hover-lift
-   effects that sit on the very same elements. */
+/* Reveal moves the element with the standalone `translate` and `scale`
+   properties, not `transform` — that leaves `transform` free for the tilt and
+   hover-lift effects that sit on the very same elements.
+   Position and size ride `--ease-spring`, which overshoots its end value, so the
+   element rises past its resting spot and settles back: the soft bounce. Opacity
+   deliberately stays on `--ease-out` — a curve that overshoots 1 would clamp
+   there and leave a visible flat spot mid-fade. */
 .reveal {
   opacity: 0;
-  translate: 0 22px;
-  transition: opacity 720ms var(--ease-out) var(--reveal-delay, 0ms),
-              translate 720ms var(--ease-out) var(--reveal-delay, 0ms);
-  will-change: opacity, translate;
+  translate: 0 28px;
+  scale: 0.985;
+  transition: opacity 620ms var(--ease-out) var(--reveal-delay, 0ms),
+              translate 760ms var(--ease-spring) var(--reveal-delay, 0ms),
+              scale 760ms var(--ease-spring) var(--reveal-delay, 0ms);
+  will-change: opacity, translate, scale;
 }
-.reveal.is-revealed { opacity: 1; translate: 0 0; will-change: auto; }
+.reveal.is-revealed { opacity: 1; translate: 0 0; scale: 1; will-change: auto; }
 
 /* pointer tilt — the card leans toward the cursor and a soft light follows it */
 .tilt {
@@ -357,7 +367,7 @@ body.is-menu-open .fab { opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; translate: none; transition: none; }
+  .reveal { opacity: 1; translate: none; scale: none; transition: none; }
   .grad-text { animation: none; }
   .cursor-glow { display: none; }
   .btn:hover, .btn-primary:hover, .btn-ghost:hover { transform: none; }

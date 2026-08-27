@@ -2,7 +2,7 @@
   <section id="team" class="section section--muted team-section">
     <div class="wrap">
       <div v-reveal class="eyebrow eyebrow--light"><span class="eyebrow__num">§06</span>แนะนำผู้จัดทำระบบ</div>
-      <h2 v-reveal class="section-title">ทีมงานและผู้สนับสนุนโครงงาน</h2>
+      <h2 v-reveal="1" class="section-title">ทีมงานและผู้สนับสนุนโครงงาน</h2>
       <div class="grid g3">
         <div v-for="(m, i) in team" :key="m.role" v-reveal="i" v-tilt class="card team-card">
           <span class="team-avatar"><TheIcon :name="m.icon" :size="28" /></span>

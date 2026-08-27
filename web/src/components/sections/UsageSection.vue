@@ -2,7 +2,7 @@
   <section id="usage" class="section section--light">
     <div class="wrap">
       <div v-reveal class="eyebrow eyebrow--light"><span class="eyebrow__num">§05</span>แนะนำการใช้งานระบบเบื้องต้น</div>
-      <h2 v-reveal class="section-title">เริ่มต้นใช้งานใน 6 ขั้นตอน</h2>
+      <h2 v-reveal="1" class="section-title">เริ่มต้นใช้งานใน 6 ขั้นตอน</h2>
       <div class="timeline">
         <div v-for="(s, i) in steps" :key="s.title" v-reveal="i" class="timeline-item">
           <div class="timeline-node">

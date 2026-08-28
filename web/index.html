@@ -5,6 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบติดตามการชำระเงินของลูกค้าและการชำระเงินบริการต่างๆ ของบริษัท</title>
   <meta name="description" content="เว็บแอปพลิเคชันสำหรับบริหารจัดการและติดตามการชำระเงินแบบครบวงจร ทั้งรายรับจากลูกค้าและรายจ่ายค่าบริการภายนอก พร้อมแจ้งเตือนอัตโนมัติและแดชบอร์ดสรุปภาพรวมทางการเงิน" />
+
+  <!-- ⚠️ แก้ตรงนี้ที่เดียวหลัง deploy: og:image / og:url ต้องเป็น URL เต็ม
+       ไม่งั้น LINE, Facebook และ X จะไม่ดึงรูปตอนแชร์ลิงก์ -->
+  <link rel="canonical" href="https://poster-big-data-agency-customer-tracking.vercel.app/" />
+  <meta property="og:url" content="https://poster-big-data-agency-customer-tracking.vercel.app/" />
+  <meta property="og:image" content="https://poster-big-data-agency-customer-tracking.vercel.app/og-image.png" />
+  <meta name="twitter:image" content="https://poster-big-data-agency-customer-tracking.vercel.app/og-image.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="th_TH" />
+  <meta property="og:site_name" content="บริษัท บิ๊กดาต้า เอเจนซี่ จำกัด" />
+  <meta property="og:title" content="ระบบติดตามการชำระเงินของลูกค้าและการชำระเงินบริการต่างๆ ของบริษัท" />
+  <meta property="og:description" content="รวม “รายรับ” ที่ต้องเรียกเก็บจากลูกค้า และ “รายจ่าย” ค่าบริการภายนอกไว้ในระบบเดียว พร้อมแจ้งเตือนอัตโนมัติผ่านอีเมลและ Slack และแดชบอร์ดสรุปภาพรวมทางการเงิน" />
+  <!-- ประกาศขนาดไว้ด้วย เพื่อให้ตัว preview จองพื้นที่รูปได้ก่อนโหลดรูปเสร็จ -->
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:alt" content="ใบสรุปรายการของระบบติดตามการชำระเงิน แสดงรายรับจากลูกค้าและรายจ่ายค่าบริการภายนอก พร้อมยอดคงเหลือสุทธิ" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- SVG ครอบคลุมเบราว์เซอร์ยุคใหม่ทั้งหมด, PNG 32 เป็นตัวสำรองของ Safari รุ่นเก่า,
+       apple-touch-icon เป็นไอคอนตอนกดบันทึกลงหน้าจอโฮมบน iOS (ที่นั่นรับเฉพาะ PNG) -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- แถบ address bar บน Android Chrome จะได้เป็นสีเดียวกับพื้นหน้าเว็บ ไม่ตัดกับพื้นดำ -->
+  <meta name="theme-color" content="#08090D" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />

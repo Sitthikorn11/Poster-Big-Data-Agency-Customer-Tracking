@@ -67,4 +67,12 @@ const team = [
 .team-card__name { margin-bottom: 4px; }
 
 .team-note { text-align: center; font-size: 14px; color: var(--ink-mute); margin-top: 36px; }
+
+/* Last block on the page now that the footer is gone, so it owns the bottom
+   clearance the footer used to: the home indicator, and — under 980px, where
+   the .fab pill is on screen — room for that pill to clear the last line. */
+.team-section { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+@media (max-width: 768px) {
+  .team-section { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
 </style>

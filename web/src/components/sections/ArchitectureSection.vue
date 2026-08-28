@@ -35,8 +35,8 @@
       <div v-reveal class="subhead">แผนผังโครงสร้างระบบ</div>
       <div class="grid g2 diagram-grid">
         <figure v-for="(d, i) in diagrams" :key="d.src" v-reveal="i" class="card diagram-card">
-          <button type="button" class="diagram-open" @click="open(d)">
-            <img :src="d.src" :alt="d.caption" loading="lazy" />
+          <button type="button" class="diagram-open" @click="open(d, $event)">
+            <img :src="d.src" :alt="d.caption" :width="d.w" :height="d.h" loading="lazy" decoding="async" />
             <span class="diagram-hint"><TheIcon name="expand" :size="14" />แตะเพื่อดูเต็มจอ</span>
           </button>
           <figcaption class="diagram-caption">{{ d.caption }}</figcaption>
@@ -47,16 +47,39 @@
     <!-- full-screen viewer: the diagrams carry small labels that are unreadable
          at phone width, so tapping one opens it large and pannable -->
     <Teleport to="body">
-      <div v-if="active" class="lightbox" @click.self="close">
-        <button type="button" class="lightbox__close" aria-label="ปิด" @click="close">
+      <div
+        v-if="active"
+        ref="lightboxEl"
+        class="lightbox"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="active.caption"
+        @click.self="close"
+      >
+        <button ref="closeEl" type="button" class="lightbox__close" aria-label="ปิด" @click="close">
           <TheIcon name="close" :size="18" />
         </button>
         <div class="lightbox__stage" :class="{ 'is-zoomed': zoomed }" @click.self="close">
+          <!-- The zoom toggle is the image itself. `role="button"` + `tabindex`
+               rather than a real `<button>` wrapper: the fit-to-screen sizing
+               here is `max-width/max-height: 100%` resolved against the stage,
+               and an intermediate element with `height: auto` would give those
+               percentages nothing to resolve against, breaking the fit for tall
+               diagrams. The caption below repeats the alt text as visible copy,
+               so the accessible name here can describe the action instead. -->
           <img
             :src="active.src"
             :alt="active.caption"
+            :width="active.w"
+            :height="active.h"
             class="lightbox__img"
+            role="button"
+            tabindex="0"
+            :aria-pressed="zoomed ? 'true' : 'false'"
+            :aria-label="zoomed ? 'ย่อรูปกลับให้พอดีหน้าจอ' : 'ขยายรูปเพื่ออ่านรายละเอียด'"
             @click="zoomed = !zoomed"
+            @keydown.enter.prevent="zoomed = !zoomed"
+            @keydown.space.prevent="zoomed = !zoomed"
           />
         </div>
         <div class="lightbox__caption">
@@ -69,11 +92,12 @@
 </template>
 
 <script setup>
-import { onUnmounted, ref, watch } from 'vue'
+import { nextTick, onUnmounted, ref, watch } from 'vue'
 import TheIcon from '../TheIcon.vue'
 import TechLogo from '../TechLogo.vue'
 import FlowDiagram from '../FlowDiagram.vue'
 import SnapRow from '../SnapRow.vue'
+import { createFocusTrap } from '../../a11y'
 
 const techStack = [
   { role: 'Frontend', name: 'Vue.js 3', logo: 'vue' },
@@ -95,17 +119,29 @@ const compactModules = [
   { icon: 'dashboard', tone: 'blue', title: 'Dashboard & Audit Trail' }
 ]
 
+/* `w`/`h` are the files' true pixel sizes, bound as the `width`/`height`
+   attributes below so the browser can reserve the right box before a lazy image
+   arrives — without them the grid reflows as each diagram lands. The CSS keeps
+   `height: auto`, so the attributes only supply the aspect ratio. */
 const diagrams = [
-  { src: '/images/payment-system-structure.png', caption: 'การเชื่อมโยงโครงสร้างของระบบติดตามการชำระเงินของลูกค้าและการชำระเงินบริการต่าง ๆ ของบริษัท' },
-  { src: '/images/billing-payment-data-flow.png', caption: 'แผนผังโครงสร้างข้อมูลฝั่งรายรับและรายจ่ายของระบบ' }
+  { src: '/images/payment-system-structure.webp', w: 1448, h: 1086, caption: 'การเชื่อมโยงโครงสร้างของระบบติดตามการชำระเงินของลูกค้าและการชำระเงินบริการต่าง ๆ ของบริษัท' },
+  { src: '/images/billing-payment-data-flow.webp', w: 1536, h: 1024, caption: 'แผนผังโครงสร้างข้อมูลฝั่งรายรับและรายจ่ายของระบบ' }
 ]
 
 /* ------------------------------------------------------------- full-screen viewer */
 
 const active = ref(null)
 const zoomed = ref(false)
+const lightboxEl = ref(null)
+const closeEl = ref(null)
+/* the button that opened the viewer, so Esc hands focus back to the diagram the
+   visitor was on rather than dropping them at the top of the page */
+let opener = null
 
-function open(diagram) {
+const focusTrap = createFocusTrap(() => lightboxEl.value)
+
+function open(diagram, event) {
+  opener = event && event.currentTarget
   active.value = diagram
   zoomed.value = false
 }
@@ -119,13 +155,21 @@ function onKey(event) {
 // hold the page still behind the overlay, and let Esc out of it
 watch(active, (open_) => {
   document.body.style.overflow = open_ ? 'hidden' : ''
-  if (open_) window.addEventListener('keydown', onKey)
-  else window.removeEventListener('keydown', onKey)
+  if (open_) {
+    window.addEventListener('keydown', onKey)
+    // the overlay is `v-if`'d inside a Teleport — its nodes land next tick
+    nextTick(() => focusTrap.activate(closeEl.value))
+  } else {
+    window.removeEventListener('keydown', onKey)
+    focusTrap.release({ to: opener })
+    opener = null
+  }
 })
 
 onUnmounted(() => {
   document.body.style.overflow = ''
   window.removeEventListener('keydown', onKey)
+  focusTrap.release({ restoreFocus: false })
 })
 </script>
 

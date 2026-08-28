@@ -76,6 +76,32 @@ a { color: var(--blue-500); text-decoration: none; }
   a:hover { color: var(--blue-400); }
 }
 
+/* Keyboard focus ring — one bare `:focus-visible` rule for the whole page.
+   `:focus-visible`, not `:focus`, so a mouse click on a button never paints a
+   ring the pointer user did not ask for; nothing in this project sets
+   `outline: none`, so this is a replacement for the browser default rather than
+   a patch over a removed one.
+   The ring is `--blue-200` because it has to clear two very different
+   backgrounds: the near-black void *and* the nav bar's violet glass. A mid
+   violet reads on the first and disappears into the second.
+   `outline` rather than a `box-shadow` ring: modern browsers follow the
+   element's own `border-radius`, so a pill button gets a pill ring for free,
+   and it never fights the hover/lit shadows that already sit on these elements.
+   The 3px offset keeps it clear of the button's own fill and glow. */
+:focus-visible {
+  outline: 2px solid var(--blue-200);
+  outline-offset: 3px;
+}
+/* Both nav lists are scroll containers, and a scroll container clips on *both*
+   axes — `overflow-x: auto` computes `overflow-y` to `auto` and vice versa — so
+   a ring drawn outside a link loses the edges that face the container.
+   The desktop row scrolls sideways: it gets room to breathe from `.nav-links`'s
+   own padding (below) plus a tighter offset here. The menu's rows are full
+   width, so no amount of padding would clear their left and right edges — draw
+   that ring *inside* the row instead. */
+.nav-links a:focus-visible { outline-offset: 2px; }
+.navmenu__links a:focus-visible { outline-offset: -3px; }
+
 svg { display: block; }
 .icon { flex-shrink: 0; }
 
@@ -256,6 +282,12 @@ p { margin: 0; }
    which keeps the bar to a single thin row on a phone. */
 .nav-links {
   display: none; gap: 28px; overflow-x: auto; scrollbar-width: none;
+  /* `overflow-x: auto` computes `overflow-y` to `auto` as well, so this row
+     clips vertically too and a focus ring on a link would lose its top and
+     bottom edge. The padding opens room for the ring inside the scroll box; the
+     matching negative margin takes it back out of the bar's height, so the bar
+     measures exactly as it did before (`--nav-h` and the seam stay put). */
+  padding: 8px 0; margin: -8px 0;
 }
 .nav-links::-webkit-scrollbar { display: none; }
 .nav-links a {
@@ -371,4 +403,112 @@ body.is-menu-open .fab { opacity: 0; pointer-events: none; }
   .grad-text { animation: none; }
   .cursor-glow { display: none; }
   .btn:hover, .btn-primary:hover, .btn-ghost:hover { transform: none; }
+}
+
+/* =========================================================================
+   Touch effect stack — the phone's answer to hover, tilt and the cursor halo
+   -------------------------------------------------------------------------
+   A coarse pointer switches off every pointer-driven effect above, which used
+   to leave a phone with nothing but the reveal fade. These take the same jobs
+   over, driven by scroll position and by the finger instead of a cursor.
+   ========================================================================= */
+
+/* scroll parallax — `--par-y` / `--par-x` are written by `v-parallax` */
+.parallax {
+  transform: translate3d(var(--par-x, 0px), var(--par-y, 0px), 0);
+  will-change: transform;
+}
+
+/* Scroll-lit cards: the ring the desktop draws with the cursor, drawn instead
+   by the card's own position — it lights while the card crosses the middle
+   band of the screen and fades on the way out. A two-state class transition,
+   not a per-frame paint, so a grid of these still scrolls at 60fps. */
+.scroll-lit::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit;
+  padding: 1px; pointer-events: none;
+  background: linear-gradient(152deg,
+    rgba(255,255,255,0.52) 0%,
+    rgba(167,155,255,0.44) 26%,
+    rgba(255,255,255,0.05) 52%,
+    rgba(124,108,255,0.42) 76%,
+    rgba(255,255,255,0.30) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 520ms var(--ease-out);
+}
+.scroll-lit.is-lit::after { opacity: 1; }
+/* the flat border fades out as the ring fades in — both on the same curve, so
+   the edge never reads as 2px mid-transition */
+.scroll-lit.is-lit {
+  border-color: transparent;
+  transform: translateY(-3px);
+  box-shadow: 0 26px 54px -30px rgba(0,0,0,0.95), 0 0 46px -20px var(--glow-violet);
+}
+
+/* Phones dropped `backdrop-filter` on cards for good reason — there is nothing
+   behind them but the flat void, so the blur costs a compositor pass and buys
+   no depth. The depth comes from paint instead: a specular sheet top-left and a
+   violet bloom bottom-right, the same recipe as the hero's ledger panel. */
+@media (max-width: 900px) {
+  .card {
+    background:
+      radial-gradient(125% 82% at 12% -14%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0) 58%),
+      radial-gradient(92% 62% at 92% 114%, rgba(124,108,255,0.14) 0%, rgba(124,108,255,0) 66%),
+      linear-gradient(158deg, rgba(255,255,255,0.065) 0%, rgba(255,255,255,0.028) 48%, rgba(255,255,255,0.052) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 18px 40px -30px rgba(0,0,0,0.9);
+  }
+}
+
+/* Tap feedback. `pointerdown` adds `.is-pressed` and drops a ripple node in;
+   the node removes itself on `animationend`. `translate` centres the circle so
+   `transform` stays free for the scale the keyframes ride. */
+.tap-ripple {
+  position: absolute; inset: 0; z-index: 2;
+  border-radius: inherit; overflow: hidden; pointer-events: none;
+}
+.tap-ripple > i {
+  position: absolute; display: block; border-radius: 999px;
+  translate: -50% -50%;
+  background: radial-gradient(circle,
+    rgba(199,190,255,0.42) 0%, rgba(167,155,255,0.16) 46%, rgba(167,155,255,0) 70%);
+  animation: tapRipple 620ms var(--ease-out) forwards;
+  will-change: transform, opacity;
+}
+@keyframes tapRipple {
+  from { transform: scale(0.12); opacity: 1; }
+  to   { transform: scale(1); opacity: 0; }
+}
+
+/* the press itself — a small give under the finger, ranked after `.is-lit` so a
+   lit card still answers the tap */
+.btn, .hero-tag { position: relative; }
+.card.is-pressed, .ledger-slip.is-pressed { transform: scale(0.982); }
+.btn.is-pressed, .fab.is-pressed, .hero-tag.is-pressed { transform: scale(0.96); }
+.navmenu__links a.is-pressed { transform: translateX(4px); }
+/* the bar's CTA gives less than a full button would: it sits in a fixed row, so
+   a 4% shrink there reads as the row twitching rather than the pill pressing */
+.nav-cta.is-pressed { transform: scale(0.975); }
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax { transform: none; }
+  .scroll-lit::after { display: none; }
+  .scroll-lit.is-lit { transform: none; }
+  .tap-ripple { display: none; }
+  .card.is-pressed, .btn.is-pressed, .fab.is-pressed, .hero-tag.is-pressed,
+  .ledger-slip.is-pressed, .navmenu__links a.is-pressed, .nav-cta.is-pressed { transform: none; }
+}
+
+/* `.feature-card` clips to its rounded box for the colour stripe, which would
+   cut a ring drawn outside the border — pull this one inside it instead. */
+.feature-card.scroll-lit::after { inset: 0; }
+
+/* The touch variant of the halo is wider and dimmer than the cursor one: it is
+   ambient light for the whole void rather than a spot under a pointer. */
+.cursor-glow--drift {
+  width: 660px; height: 660px; margin: -330px 0 0 -330px;
+  background: radial-gradient(circle,
+    rgba(124,108,255,0.20) 0%, rgba(124,108,255,0.075) 40%, transparent 70%);
 }

@@ -3,15 +3,18 @@
     <div ref="trackEl" class="snaprow__track" :class="trackClass" @scroll.passive="onScroll">
       <slot />
     </div>
-    <div v-if="slideCount > 1" class="snaprow__dots" role="tablist" :aria-label="label">
+    <!-- `role="group"`, not `tablist`: tabs promise a matching `tabpanel` for
+         every tab, and these dots have none — the slides are cards in a scroll
+         track, not panels being swapped. A group of buttons with `aria-current`
+         marking the snapped one describes what this actually is. -->
+    <div v-if="slideCount > 1" class="snaprow__dots" role="group" :aria-label="label">
       <button
         v-for="n in slideCount"
         :key="n"
         type="button"
-        role="tab"
         class="snaprow__dot"
         :class="{ 'is-on': n - 1 === index }"
-        :aria-selected="n - 1 === index ? 'true' : 'false'"
+        :aria-current="n - 1 === index ? 'true' : undefined"
         :aria-label="`ไปที่รายการที่ ${n} จาก ${slideCount}`"
         @click="goTo(n - 1)"
       ><span></span></button>
@@ -65,6 +68,9 @@ function onScroll() {
       }
     })
     index.value = best
+    // the snapped slide is lit, the rest sit back — the carousel's answer to a
+    // hover state, which a swipe never produces
+    slides().forEach((slide, i) => slide.classList.toggle('is-snap-active', i === best))
   })
 }
 
@@ -129,6 +135,12 @@ onUnmounted(() => {
   }
 
   .snaprow__dots { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
+
+  /* the slotted cards carry the parent's scope, so the state has to be pierced */
+  .snaprow__track > :deep(.is-snap-active) {
+    border-color: rgba(167,155,255,0.34);
+    box-shadow: 0 22px 46px -28px rgba(0,0,0,0.95), 0 0 40px -22px var(--glow-violet);
+  }
 }
 
 .snaprow__dot {

@@ -1,11 +1,12 @@
 <template>
   <section id="hero" class="hero">
-    <div class="hero-aurora" aria-hidden="true">
+    <div v-parallax="{ y: 70 }" class="hero-aurora" aria-hidden="true">
       <span class="hero-blob hero-blob--violet"></span>
       <span class="hero-blob hero-blob--cyan"></span>
       <span class="hero-blob hero-blob--indigo"></span>
     </div>
-    <div class="hero-grid-lines" aria-hidden="true"></div>
+    <div v-parallax="{ y: 34 }" class="hero-grid-lines" aria-hidden="true"><span></span></div>
+    <div class="hero-scan" aria-hidden="true"></div>
     <div v-if="showParticles" class="hero-particles" aria-hidden="true">
       <span v-for="p in particles" :key="p.id" class="hero-particle" :style="p.style"></span>
     </div>
@@ -31,7 +32,7 @@
         </div>
       </div>
 
-      <div class="hero-visual">
+      <div v-parallax="{ y: -22 }" class="hero-visual">
         <div v-tilt class="ledger-slip">
           <div class="ledger-slip__head">
             <div>
@@ -147,9 +148,20 @@ onMounted(() => {
 <style scoped>
 .hero {
   position: relative;
-  background: linear-gradient(135deg, var(--navy-950) 0%, var(--blue-800) 100%);
   overflow: hidden;
   padding: 76px 0 96px;
+}
+/* The hero's gradient rides a masked layer rather than the section background:
+   the whole page now has a lit backdrop of its own (`PageAmbience`), and a hard
+   edge where this one stopped would read as a seam. It fades out over its last
+   third so the hero melts into the page wash instead of ending on a line.
+   Painted before `.hero-aurora` and friends in DOM order, so they still sit on
+   top of it at full strength — the hero stays the loudest surface on the page. */
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(135deg, var(--navy-950) 0%, var(--blue-800) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
 }
 
 /* aurora: three oversized blurred lights drifting on long, offset cycles so the
@@ -180,21 +192,50 @@ onMounted(() => {
 }
 
 /* faint engineering grid, fading out before it reaches the text */
+/* The mask and the pan are split across two elements on purpose: an animated
+   `background-position` repaints the whole hero every frame, which is exactly
+   the cost a phone can't take. The inner sheet is oversized and *translated*
+   instead — composited — while the parent keeps the static fade mask, so the
+   fade stays put while the grid slides under it. */
 .hero-grid-lines {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.5; overflow: hidden;
+  -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 72%);
+          mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 72%);
+}
+.hero-grid-lines > span {
+  position: absolute; inset: -80px;
   background-image:
     linear-gradient(rgba(167,155,255,0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(167,155,255,0.05) 1px, transparent 1px);
   background-size: 64px 64px;
   animation: gridPan 26s linear infinite;
-  -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 72%);
-          mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 72%);
+  will-change: transform;
 }
 
 /* one full cell per cycle, so the loop point is invisible */
 @keyframes gridPan {
-  from { background-position: 0 0; }
-  to   { background-position: 64px 64px; }
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(64px, 64px, 0); }
+}
+
+/* a slow bar of light sweeping down the hero — pure transform, so it is the
+   cheapest bit of life on the page and the one a phone least wants to lose */
+.hero-scan {
+  position: absolute; left: 0; right: 0; top: 0; height: 32%;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(167,155,255,0) 0%,
+    rgba(167,155,255,0.05) 44%,
+    rgba(207,201,255,0.11) 53%,
+    rgba(167,155,255,0.04) 62%,
+    rgba(167,155,255,0) 100%);
+  animation: heroScan 7.5s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+  will-change: transform, opacity;
+}
+@keyframes heroScan {
+  0%        { transform: translate3d(0, -110%, 0); opacity: 0; }
+  14%, 72%  { opacity: 1; }
+  100%      { transform: translate3d(0, 330%, 0); opacity: 0; }
 }
 
 .hero-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -213,13 +254,13 @@ onMounted(() => {
   to   { transform: translate3d(var(--dx), -46px, 0); opacity: var(--o); }
 }
 @media (max-width: 900px) {
-  /* fewer specks on phones — the drift is decorative, not structural */
-  .hero-particle:nth-child(n + 8) { display: none; }
-  .hero-blob--indigo { display: none; }
+  /* thinned rather than gutted: 16 of the 26 specks still read as a drifting
+     field, which is the point of them */
+  .hero-particle:nth-child(n + 17) { display: none; }
   /* a 90px blur over a near-full-screen element is the most expensive paint on
      the page; half the radius reads the same at this size and scrolls clean */
   .hero-blob { filter: blur(48px); }
-  .hero-grid-lines { animation: none; }
+  .hero-blob--indigo { filter: blur(64px); }
 }
 
 .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
@@ -277,8 +318,8 @@ onMounted(() => {
   50%      { opacity: 0.72; transform: scale(1.03); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-blob, .hero-particle, .hero-grid-lines { animation: none; }
-  .hero-particles { display: none; }
+  .hero-blob, .hero-particle, .hero-grid-lines > span { animation: none; }
+  .hero-particles, .hero-scan { display: none; }
   .btn-glow::before { animation: none; opacity: 0.45; }
 }
 
@@ -432,7 +473,9 @@ onMounted(() => {
 @media (max-width: 480px) {
   /* tighter box + smaller line type so the longest entry
      ("โดเมน + SSL Certificate") still fits without the ellipsis */
-  .ledger-slip { padding: 22px 18px; border-radius: 20px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* the blur stays: unlike a section card, this panel sits over the hero's
+     aurora, so there is something behind it for the glass to actually bend */
+  .ledger-slip { padding: 22px 18px; border-radius: 20px; backdrop-filter: blur(18px) saturate(130%); -webkit-backdrop-filter: blur(18px) saturate(130%); }
   .ledger-slip__title { font-size: 15px; }
   .ledger-line__label { font-size: 12.5px; }
   .ledger-line__amount { font-size: 12px; }
@@ -489,15 +532,40 @@ onMounted(() => {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-10px); }
 }
+@keyframes floatCardShort {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
 @media (prefers-reduced-motion: reduce) { .mock-float { animation: none; } }
 
-/* Phone: the chips are dropped and the panel stops reserving room for them.
-   These two live *after* the base rules on purpose — a media query adds no
+/* Phone: the chips stay — they are half of what makes the hero read as a
+   product shot rather than a paragraph — but they tuck into the panel's own
+   corners instead of hanging off its sides, where the gutter would clip them.
+   The visual's padding is what keeps them clear of the panel's first and last
+   line of type; the chips only ever overlap its rounded corners.
+
+   These live *after* the base rules on purpose — a media query adds no
    specificity, so hoisting them up with the other 900px overrides would let the
-   later `display: flex` / `min-height: 380px` win and put the chips back. */
+   later `min-height: 380px` and the base offsets win. */
 @media (max-width: 900px) {
-  .mock-float { display: none; }
-  .hero-visual { min-height: 0; }
+  /* the padding is what buys the chips their room: enough for the chip height
+     plus the float animation's swing, so neither ever dips onto the panel's
+     first or last line of type */
+  .hero-visual { min-height: 0; padding: 44px 0 50px; }
+  .mock-float { padding: 8px 12px; gap: 9px; border-radius: 13px; }
+  /* a shorter swing here — the chips sit closer to the panel than they do on a
+     desktop, so the desktop's 10px would eat the clearance above */
+  .mock-float--invoice, .mock-float--notify { animation-name: floatCardShort; }
+  .mock-float .icon-tile { width: 30px; height: 30px; border-radius: 9px; }
+  .mock-float__title { font-size: 11.5px; }
+  .mock-float__meta { font-size: 10px; }
+  .mock-float--invoice { left: 0; top: 0; max-width: 196px; }
+  .mock-float--notify { right: 0; bottom: 0; }
+}
+@media (max-width: 380px) {
+  /* any wider and the two chips would meet over the middle of the panel */
+  .mock-float--invoice { max-width: 164px; }
+  .mock-float__title { font-size: 11px; }
 }
 .mock-float__title { font-size: 12.5px; font-weight: 700; color: var(--ink); letter-spacing: 0.002em; }
 .mock-float__meta { font-size: 11px; font-weight: 700; color: var(--blue-400); font-family: var(--font-mono); letter-spacing: 0.01em; }

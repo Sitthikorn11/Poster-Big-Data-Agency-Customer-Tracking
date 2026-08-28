@@ -12,15 +12,20 @@
 
       <a href="#architecture" class="nav-cta">ดูรายละเอียดโครงงาน<TheIcon name="arrow-right" :size="14" /></a>
 
+      <!-- The name stays "เมนู" in both states: `aria-expanded` is what carries
+           open vs closed, and a label that also said "เปิด" would have a screen
+           reader announce "เปิดเมนู, ขยายแล้ว" — the state twice, once wrong. -->
       <button
+        ref="burgerEl"
         type="button"
         class="nav-burger"
         aria-controls="nav-menu"
         :aria-expanded="menuOpen ? 'true' : 'false'"
-        aria-label="เปิดเมนู"
+        aria-label="เมนู"
         @click="openMenu"
       ><TheIcon name="menu" :size="20" /></button>
     </div>
+    <span ref="progressEl" class="nav-progress" aria-hidden="true"></span>
   </div>
 
   <!-- Teleported so the sticky bar's own stacking context and backdrop-filter
@@ -30,11 +35,12 @@
       <div
         v-if="menuOpen"
         id="nav-menu"
+        ref="menuEl"
         class="navmenu"
         role="dialog"
         aria-modal="true"
         aria-label="เมนูหลัก"
-        @click.self="closeMenu"
+        @click.self="closeMenu()"
       >
         <div class="navmenu__bar">
           <span class="navmenu__title">เมนู</span>
@@ -43,7 +49,7 @@
             type="button"
             class="navmenu__close"
             aria-label="ปิดเมนู"
-            @click="closeMenu"
+            @click="closeMenu()"
           ><TheIcon name="close" :size="20" /></button>
         </div>
 
@@ -54,14 +60,18 @@
             :href="link.href"
             :style="{ '--i': i }"
             :class="{ 'is-active': activeId === link.href.slice(1) }"
-            @click="closeMenu"
+            @click="closeMenu({ restoreFocus: false })"
           >
             <span>{{ link.label }}</span>
             <TheIcon name="arrow-right" :size="16" />
           </a>
         </nav>
 
-        <a href="#architecture" class="btn btn-primary navmenu__cta" @click="closeMenu">
+        <a
+          href="#architecture"
+          class="btn btn-primary navmenu__cta"
+          @click="closeMenu({ restoreFocus: false })"
+        >
           ดูรายละเอียดโครงงาน<TheIcon name="arrow-right" :size="16" />
         </a>
       </div>
@@ -72,6 +82,7 @@
 <script setup>
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import TheIcon from './TheIcon.vue'
+import { createFocusTrap } from '../a11y'
 
 const links = [
   { href: '#background', label: 'ที่มา' },
@@ -88,6 +99,11 @@ const menuOpen = ref(false)
 const navEl = ref(null)
 const linksEl = ref(null)
 const closeEl = ref(null)
+const burgerEl = ref(null)
+const menuEl = ref(null)
+const progressEl = ref(null)
+
+const focusTrap = createFocusTrap(() => menuEl.value)
 
 let frame = 0
 let sections = []
@@ -116,6 +132,13 @@ function measure() {
   const y = window.scrollY
   scrolled.value = y > 24
   syncNavHeight()
+
+  // how far through the document we are, written straight to a transform so the
+  // bar costs one composited frame rather than a layout-triggering width change
+  if (progressEl.value) {
+    const max = document.documentElement.scrollHeight - window.innerHeight
+    progressEl.value.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
+  }
 
   // the active link is the last section whose top has passed just under the bar.
   // Measured from the live rect rather than offsetTop so late-loading webfonts
@@ -152,10 +175,18 @@ function openMenu() {
   document.body.classList.add('is-menu-open')
   document.body.style.overflow = 'hidden'
   window.addEventListener('keydown', onKey)
-  nextTick(() => { if (closeEl.value) closeEl.value.focus() })
+  // the overlay is `v-if`'d, so its nodes only exist on the next tick — the trap
+  // has nothing to hold on to before then
+  nextTick(() => focusTrap.activate(closeEl.value))
 }
 
-function closeMenu() {
+/**
+ * `restoreFocus: false` is passed by the links: they close the menu *and*
+ * navigate, and pulling focus back to the burger afterwards would undo the jump
+ * the visitor just made. Dismissing (Esc, the close button, the backdrop) keeps
+ * the default and hands focus back to the burger that opened it.
+ */
+function closeMenu({ restoreFocus = true } = {}) {
   if (!menuOpen.value) return
   menuOpen.value = false
   // released synchronously so the anchor link's own smooth scroll — which the
@@ -163,12 +194,14 @@ function closeMenu() {
   document.body.classList.remove('is-menu-open')
   document.body.style.overflow = ''
   window.removeEventListener('keydown', onKey)
+  focusTrap.release({ restoreFocus, to: burgerEl.value })
 }
 
 /* rotating to landscape or resizing up to the desktop layout leaves the overlay
-   covering a bar that no longer has a burger to close it */
+   covering a bar that no longer has a burger to close it. Nothing to restore
+   focus to either — the burger is `display: none` at that width. */
 function onResize() {
-  if (menuOpen.value && window.innerWidth >= 980) closeMenu()
+  if (menuOpen.value && window.innerWidth >= 980) closeMenu({ restoreFocus: false })
   onScroll()
 }
 
@@ -186,6 +219,9 @@ onUnmounted(() => {
   window.removeEventListener('resize', onResize)
   window.removeEventListener('load', onScroll)
   window.removeEventListener('keydown', onKey)
+  // drops the trap's own keydown listener too; nothing to hand focus back to
+  // once this component is gone
+  focusTrap.release({ restoreFocus: false })
   document.body.classList.remove('is-menu-open')
   document.body.style.overflow = ''
   if (frame) cancelAnimationFrame(frame)
@@ -193,6 +229,16 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* reading progress, pinned to the bar's own bottom edge */
+.nav-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--blue-600) 0%, #22D3EE 62%, var(--blue-200) 100%);
+  box-shadow: 0 0 10px var(--glow-violet);
+  pointer-events: none;
+  will-change: transform;
+}
+
 .nav-cta {
   display: none; align-items: center; gap: 7px; flex-shrink: 0;
   font-size: 13.5px; font-weight: 700; color: var(--text-onDark-strong);
@@ -203,14 +249,19 @@ onUnmounted(() => {
               box-shadow var(--ease-dur) var(--ease-out),
               transform var(--ease-dur) var(--ease-out);
 }
-.nav-cta:hover {
-  color: #fff; border-color: rgba(167,155,255,0.8);
-  background: rgba(124,108,255,0.16);
-  box-shadow: 0 0 22px -4px var(--glow-violet);
-  transform: translateY(-1px);
-}
 .nav-cta .icon { transition: transform var(--ease-dur) var(--ease-out); }
-.nav-cta:hover .icon { transform: translateX(3px); }
+/* The bar's CTA only exists at 980px and up, but "wide" is not "has a cursor" —
+   a tablet in landscape clears that breakpoint with nothing but a finger, and an
+   unguarded hover would stick on it until the next tap elsewhere. */
+@media (hover: hover) {
+  .nav-cta:hover {
+    color: #fff; border-color: rgba(167,155,255,0.8);
+    background: rgba(124,108,255,0.16);
+    box-shadow: 0 0 22px -4px var(--glow-violet);
+    transform: translateY(-1px);
+  }
+  .nav-cta:hover .icon { transform: translateX(3px); }
+}
 @media (min-width: 980px) { .nav-cta { display: inline-flex; } }
 
 /* ----------------------------------------------------------------- burger */

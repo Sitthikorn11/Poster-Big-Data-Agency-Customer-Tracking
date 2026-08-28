@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>OG card source</title>
+<!--
+  Raster source for public/og-image.png — the 1200x630 card LINE, Facebook,
+  Messenger and X show when someone pastes the link.
+
+  Regenerate with:
+    "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --disable-gpu
+      --screenshot="<repo>/web/public/og-image.png" --window-size=1200,630
+      --virtual-time-budget=10000 --hide-scrollbars
+      "file:///<repo>/web/tools/og-image.html"
+
+  Colours and type come straight from src/style.css so the card and the page read
+  as one thing. The credit/debit green-red pair is semantic here exactly as it is
+  on the page — this is the ledger, not decoration.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#F3F4F9; --ink-soft:#A6ACC2; --ink-mute:#767C93;
+    --blue-400:#A79BFF; --blue-500:#8B7CFF; --blue-600:#7C6CFF;
+    --credit-400:#4ADE80; --debit-400:#F87171;
+    --border:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.18);
+    --font-display:'Chakra Petch','Noto Sans Thai',sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{
+    background:#08090D;
+    font-family:'Noto Sans Thai','Inter',sans-serif;
+    color:var(--ink); -webkit-font-smoothing:antialiased;
+  }
+
+  /* the hero's aurora, flattened into three static lights */
+  .void{position:absolute;inset:0;background:
+    radial-gradient(620px 520px at 88% -12%, rgba(139,124,255,0.30) 0%, rgba(139,124,255,0) 70%),
+    radial-gradient(520px 460px at 2% 108%, rgba(34,211,238,0.15) 0%, rgba(34,211,238,0) 70%),
+    radial-gradient(720px 620px at 40% 58%, rgba(91,79,224,0.20) 0%, rgba(91,79,224,0) 72%);}
+  /* the hero's engineering grid, fading out before it reaches the type */
+  .grid{position:absolute;inset:0;opacity:0.55;
+    background-image:linear-gradient(rgba(167,155,255,0.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(167,155,255,0.05) 1px,transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(120% 85% at 50% 0%,#000 0%,transparent 72%);}
+
+  .card{position:relative;height:100%;display:flex;gap:40px;padding:58px 56px;align-items:center}
+  .left{flex:1;min-width:0}
+
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .brand svg{width:46px;height:46px;display:block;
+    filter:drop-shadow(0 10px 24px rgba(124,108,255,0.55))}
+  .brand__org{font-size:15.5px;font-weight:600;color:var(--blue-400);letter-spacing:0.01em}
+  .brand__meta{font-family:var(--font-mono);font-size:11.5px;font-weight:500;
+    letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-mute);margin-top:2px}
+
+  /* 39px is the largest size at which each of the two title lines still
+     fits the left column on one line — the title must never wrap to four. */
+  h1{font-family:var(--font-display);font-weight:700;font-size:39px;line-height:1.34;
+    letter-spacing:-0.005em}
+  h1 .accent{
+    background:linear-gradient(100deg,#A79BFF 0%,#22D3EE 34%,#D9D4FF 62%,#7C6CFF 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .desc{margin-top:22px;font-size:18px;line-height:1.7;color:var(--ink-soft);max-width:640px}
+
+  .chips{display:flex;gap:10px;margin-top:26px}
+  .chip{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;
+    color:var(--ink);padding:9px 17px;border-radius:999px;
+    background:rgba(255,255,255,0.05);border:1px solid var(--border-strong)}
+  .chip i{width:8px;height:8px;border-radius:999px;display:block}
+  .chip--credit i{background:var(--credit-400);box-shadow:0 0 10px rgba(74,222,128,0.9)}
+  .chip--debit i{background:var(--debit-400);box-shadow:0 0 10px rgba(248,113,113,0.9)}
+
+  /* the hero's ledger panel, trimmed to the one thing it has to say here */
+  .slip{width:370px;flex-shrink:0;border-radius:20px;padding:26px 26px 22px;
+    border:1px solid var(--border);
+    background:
+      radial-gradient(125% 82% at 12% -14%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0) 58%),
+      radial-gradient(92% 62% at 92% 114%, rgba(124,108,255,0.16) 0%, rgba(124,108,255,0) 66%),
+      linear-gradient(158deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.03) 48%, rgba(255,255,255,0.055) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.10), 0 34px 70px -34px rgba(0,0,0,0.95),
+               0 0 70px -34px rgba(124,108,255,0.75)}
+  .slip__head{display:flex;justify-content:space-between;align-items:flex-start}
+  .slip__title{font-family:var(--font-display);font-size:17px;font-weight:700}
+  .slip__period{font-size:12.5px;color:var(--ink-mute);margin-top:3px}
+  .slip__no{font-family:var(--font-mono);font-size:12px;color:var(--blue-400)}
+  .rule{height:1px;margin:16px 0 4px;
+    background:linear-gradient(90deg,rgba(255,255,255,0.16),rgba(255,255,255,0.05))}
+  .rule--double{margin:12px 0 14px;height:3px;
+    background:linear-gradient(rgba(255,255,255,0.16) 1px,transparent 1px 2px,rgba(255,255,255,0.16) 1px)}
+
+  .line{display:flex;align-items:baseline;gap:8px;padding:7px 0;font-size:13.5px}
+  .line__label{color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .line__leader{flex:1;height:1px;background:repeating-linear-gradient(90deg,
+    rgba(255,255,255,0.22) 0 2px,transparent 2px 6px);transform:translateY(-3px)}
+  .line__amt{font-family:var(--font-mono);font-size:13.5px;font-weight:600;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .amt--credit{color:var(--credit-400)} .amt--debit{color:var(--debit-400)}
+
+  .total{display:flex;justify-content:space-between;align-items:baseline}
+  .total__label{font-size:13.5px;color:var(--ink-soft)}
+  .total__value{font-family:var(--font-display);font-size:30px;font-weight:700;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(100deg,#D9D4FF,#A79BFF 55%,#22D3EE);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .stamp{display:inline-block;font-family:var(--font-mono);font-size:10px;font-weight:600;
+    letter-spacing:0.08em;color:var(--ink-mute);border:1px solid var(--border-strong);
+    border-radius:4px;padding:1px 6px;margin-left:7px;vertical-align:1px}
+</style>
+</head>
+<body>
+<div class="void"></div><div class="grid"></div>
+
+<div class="card">
+  <div class="left">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8B7CFF"/><stop offset=".55" stop-color="#6B5BF0"/><stop offset="1" stop-color="#3B2E8A"/>
+          </linearGradient>
+          <linearGradient id="s" x1="0" y1="0" x2=".6" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="7.5" fill="url(#t)"/>
+        <rect width="32" height="32" rx="7.5" fill="url(#s)"/>
+        <g transform="translate(1.6 1.6) scale(1.2)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9h13"/><path d="M13.5 5.5 17 9l-3.5 3.5"/><path d="M20 15H7"/><path d="M10.5 11.5 7 15l3.5 3.5"/>
+        </g>
+      </svg>
+      <div>
+        <div class="brand__org">บริษัท บิ๊กดาต้า เอเจนซี่ จำกัด</div>
+        <div class="brand__meta">Payment Tracking System</div>
+      </div>
+    </div>
+
+    <h1>ระบบติดตามการชำระเงินของลูกค้า<br>
+      <span class="accent">และการชำระเงินบริการต่างๆ ของบริษัท</span></h1>
+
+    <p class="desc">รวม “รายรับ” ที่ต้องเรียกเก็บจากลูกค้า และ “รายจ่าย” ค่าบริการภายนอกไว้ในระบบเดียว
+      พร้อมแจ้งเตือนอัตโนมัติผ่านอีเมลและ Slack</p>
+
+    <div class="chips">
+      <span class="chip chip--credit"><i></i>รายรับ · เรียกเก็บลูกค้า</span>
+      <span class="chip chip--debit"><i></i>รายจ่าย · ค่าบริการภายนอก</span>
+    </div>
+  </div>
+
+  <div class="slip">
+    <div class="slip__head">
+      <div>
+        <div class="slip__title">ใบสรุปรายการ</div>
+        <div class="slip__period">รอบบัญชี · เดือนนี้<span class="stamp">ข้อมูลตัวอย่าง</span></div>
+      </div>
+      <div class="slip__no">#0247</div>
+    </div>
+    <div class="rule"></div>
+
+    <div class="line"><span class="line__label">บริษัท เอบีซี จำกัด</span><span class="line__leader"></span><span class="line__amt amt--credit">+฿45,000</span></div>
+    <div class="line"><span class="line__label">ใบแจ้งหนี้ #INV-0839</span><span class="line__leader"></span><span class="line__amt amt--credit">+฿28,500</span></div>
+    <div class="line"><span class="line__label">Cloud Server (AWS)</span><span class="line__leader"></span><span class="line__amt amt--debit">−฿18,200</span></div>
+    <div class="line"><span class="line__label">โดเมน + SSL Certificate</span><span class="line__leader"></span><span class="line__amt amt--debit">−฿3,600</span></div>
+    <div class="line"><span class="line__label">Slack Workspace</span><span class="line__leader"></span><span class="line__amt amt--debit">−฿2,200</span></div>
+
+    <div class="rule rule--double"></div>
+    <div class="total">
+      <span class="total__label">ยอดคงเหลือสุทธิ</span>
+      <span class="total__value">฿49,500</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

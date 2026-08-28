@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Raster source for apple-touch-icon.png (180x180). Full-bleed on purpose:
+     iOS applies its own squircle mask, so baked-in rounded corners would be
+     clipped twice and transparency would fill with black. -->
+<style>html,body{margin:0;padding:0}/* fixed+inset pins the tile to the viewport origin: a normal-flow svg picks up a stray offset in headless Chrome and screenshots off-centre */svg{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+</head><body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B7CFF"/><stop offset="0.55" stop-color="#6B5BF0"/><stop offset="1" stop-color="#3B2E8A"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.26"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" fill="url(#tile)"/>
+  <rect width="32" height="32" fill="url(#sheen)"/>
+  <g transform="translate(2.6 2.6) scale(1.1)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9h13"/><path d="M13.5 5.5 17 9l-3.5 3.5"/><path d="M20 15H7"/><path d="M10.5 11.5 7 15l3.5 3.5"/>
+  </g>
+</svg>
+</body></html>

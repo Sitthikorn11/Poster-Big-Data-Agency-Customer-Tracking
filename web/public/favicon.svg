@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="ระบบติดตามการชำระเงิน">
+  <!-- The site's own brand mark (`i-logo` in IconSprite.vue): two arrows running
+       opposite ways — รายรับ / รายจ่าย in one glyph. Kept white rather than the
+       semantic green/red pair: at a 16px tab size those two hues on a violet
+       tile blur into each other, and legibility outranks semantics at that size.
+       The OG card carries the credit/debit colouring instead. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B7CFF"/>
+      <stop offset="0.55" stop-color="#6B5BF0"/>
+      <stop offset="1" stop-color="#3B2E8A"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.28"/>
+      <stop offset="0.6" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7.5" fill="url(#tile)"/>
+  <rect width="32" height="32" rx="7.5" fill="url(#sheen)"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="none" stroke="#fff" stroke-opacity="0.14"/>
+  <g transform="translate(1.6 1.6) scale(1.2)" fill="none" stroke="#fff"
+     stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9h13"/><path d="M13.5 5.5 17 9l-3.5 3.5"/>
+    <path d="M20 15H7"/><path d="M10.5 11.5 7 15l3.5 3.5"/>
+  </g>
+</svg>
